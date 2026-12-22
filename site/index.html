@@ -21,7 +21,7 @@
       </div>
     </div>
     <nav aria-label="Sections" class="nav">
-      <a href="#overview">Overview</a><a href="#submissions">Submissions</a><a href="#alerts">Alerts</a><a href="#source">Data</a>
+      <a href="#overview">Overview</a><a href="#submissions">Submissions</a><a href="#not-reported">Not reported</a><a href="#source">Data</a>
     </nav>
     <div class="sync">
       <span class="dot" id="sync-dot" aria-hidden="true"></span>
@@ -55,7 +55,7 @@
   </section>
 
   <section class="kpis" aria-label="Key figures">
-    <div class="kpi"><span class="kpi-label">Water points reported</span><span class="kpi-value" id="k-reported">–</span><span class="kpi-note" id="k-missing"></span></div>
+    <div class="kpi"><span class="kpi-label">Water points reported</span><span class="kpi-value" id="k-reported">–</span><a class="kpi-note kpi-link" href="#not-reported" id="k-missing"></a></div>
     <div class="kpi dark"><span class="kpi-label">Acceptable FRC</span><span class="kpi-value" id="k-compliance">–</span><span class="kpi-note" id="k-compliance-note">of readings in the acceptable range</span></div>
     <div class="kpi"><span class="kpi-label">Inadequate residual</span><span class="kpi-value under" id="k-under">–</span><span class="kpi-note" id="k-under-note"></span></div>
     <div class="kpi"><span class="kpi-label">High residual</span><span class="kpi-value over" id="k-over">–</span><span class="kpi-note" id="k-over-note"></span></div>
@@ -74,6 +74,20 @@
     </section>
   </div>
 
+  <section class="card" id="not-reported" aria-labelledby="nr-h">
+    <div class="card-head wrap-row">
+      <div><h2 id="nr-h">Water points not reported</h2><span class="muted small" id="nr-sub"></span></div>
+      <span class="nr-count" id="nr-count"></span>
+    </div>
+    <div class="table-box">
+      <table class="nr-table">
+        <thead><tr><th>Settlement / water point</th><th>LGA</th><th>Ward</th><th>Last reading</th><th>Last FRC (mg/L)</th><th>Days without a reading</th></tr></thead>
+        <tbody id="nr-rows"></tbody>
+      </table>
+    </div>
+    <p class="none-left" id="nr-none" hidden>Every water point on the list has reported.</p>
+  </section>
+
   <section class="card" id="submissions" aria-labelledby="subs-h">
     <div class="card-head wrap-row">
       <div><h2 id="subs-h">KoboCollect submissions</h2><span class="muted small" id="row-count"></span></div>
@@ -90,7 +104,6 @@
   </section>
 
   <div class="grid3" id="alerts">
-    <section class="card" aria-labelledby="miss-h"><h2 id="miss-h">Not reported</h2><p class="muted small" id="miss-note">Supervisor to follow up with the operator</p><div id="missing" class="list"></div></section>
     <section class="card" id="sec-faults" aria-labelledby="fault-h"><h2 id="fault-h">Technical faults</h2><p class="muted small">Escalated to the RUWASSA Technical Team for repair</p><div id="faults" class="list"></div></section>
     <section class="card" id="sec-stock" aria-labelledby="stock-h"><h2 id="stock-h">Chlorine restock needed</h2><p class="muted small">Supervisor to restock</p><div id="lowstock" class="list"></div></section>
   </div>

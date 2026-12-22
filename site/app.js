@@ -217,8 +217,43 @@
     $("rows-capped").textContent = "Showing the newest " + MAX_ROWS + " of " + rows.length + " readings. Download the CSV below for all of them.";
 
     // alert lists
-    $("miss-note").textContent = d.waterpoints_from_list ? "No reading " + periodWord + " · Supervisor to follow up" : "Reported in the last " + (d.history_days || 30) + " days but not " + periodWord;
-    list($("missing"), missing, function (w) { return [w.waterpoint + (w.name ? " · " + w.name : "") + (w.added ? " (new)" : ""), w.lga + (w.ward ? " · " + w.ward : "")]; }, "item", "All water points have reported.");
+    // water points on the list with no reading in the selected dates
+    var lastSeen = {};  // newest reading on or before the end of the period, per water point
+    recs.forEach(function (r) {
+      if (r.date > state.to) return;
+      var k2 = key(r), prev = lastSeen[k2];
+      if (!prev || r.date > prev.date || (r.date === prev.date && r.ts > prev.ts)) lastSeen[k2] = r;
+    });
+    var nr = missing.map(function (w) {
+      var last = lastSeen[key(w)];
+      return { w: w, last: last, gap: last ? daysBetween(last.date, state.to) - 1 : null };
+    }).sort(function (a, b) {
+      var ga = a.gap === null ? 1e9 : a.gap, gb = b.gap === null ? 1e9 : b.gap;
+      return gb - ga || a.w.lga.localeCompare(b.w.lga) || a.w.waterpoint.localeCompare(b.w.waterpoint);
+    });
+    $("nr-sub").textContent = (d.waterpoints_from_list ? "On the water point list" : "Reported in the last " + (d.history_days || 30) + " days")
+      + " but no reading " + (single ? "on " + niceDay(state.to) : "from " + rangeText(state.from, state.to))
+      + (state.lga === "All" ? "" : " · " + state.lga) + " · Supervisor to follow up";
+    $("nr-count").textContent = nr.length + " of " + expected.length;
+    $("nr-count").className = "nr-count" + (nr.length ? "" : " zero");
+    var nb = $("nr-rows");
+    clear(nb);
+    nr.forEach(function (x) {
+      var row = el("tr"), name = el("td");
+      name.appendChild(el("b", null, x.w.waterpoint + (x.w.name ? " · " + x.w.name : "")));
+      if (x.w.added) name.appendChild(el("span", "tag-new", "New"));
+      row.appendChild(name);
+      row.appendChild(el("td", null, x.w.lga));
+      row.appendChild(el("td", null, x.w.ward || (x.last && x.last.ward) || "–"));
+      row.appendChild(el("td", x.last ? null : "muted", x.last ? niceDay(x.last.date) : "None in the last " + (d.history_days || 30) + " days"));
+      var lf = x.last && x.last.frc !== null ? x.last.frc : null;
+      var fc = el("td", "num"), chip = el("span", "chip " + ({ "In range": "ok", Under: "under", Over: "over" }[statusOf(lf, t)] || "none"), lf === null ? "–" : lf.toFixed(2));
+      fc.appendChild(chip);
+      row.appendChild(fc);
+      row.appendChild(el("td", "days" + (x.gap === null || x.gap >= 3 ? " long" : ""), x.gap === null ? (d.history_days || 30) + "+" : String(x.gap)));
+      nb.appendChild(row);
+    });
+    $("nr-none").hidden = nr.length > 0;
     list($("faults"), day.filter(function (r) { return r.fault; }), function (r) { return [r.waterpoint + " · " + r.lga, "Reported " + r.time]; }, "item fault", "No faults reported.");
     list($("lowstock"), day.filter(function (r) { return r.stock_low; }), function (r) { return [r.waterpoint + " · " + r.lga, r.stock || "Low"]; }, "item stock", "No restock requests.");
 
