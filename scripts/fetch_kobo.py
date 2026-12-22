@@ -154,7 +154,7 @@ def normalise(subs, cfg, tz):
     fault_vals = {v.lower() for v in cfg.get("values", {}).get("chlorinator_fault", [])}
     low_vals = {v.lower() for v in cfg.get("values", {}).get("stock_low", [])}
     exclude = {str(v).strip().lower() for v in cfg.get("exclude_waterpoint_values", [])}
-    rows = []
+    rows, skipped_other = [], 0
     for s in subs:
         if str(get_field(s, f.get("waterpoint")) or "").strip().lower() in exclude:
             continue  # e.g. settlement recorded as "Other": left out of the dashboard
@@ -168,7 +168,10 @@ def normalise(subs, cfg, tz):
         if not re.match(r"\d{4}-\d{2}-\d{2}$", day):
             day = t.strftime("%Y-%m-%d")
         wp = str(get_field(s, f.get("waterpoint")) or "").strip()
-        if wp.lower() == "other":  # "Other" choice: use the typed-in name
+        if wp.lower() == "other":
+            if cfg.get("exclude_other_waterpoints"):
+                skipped_other += 1
+                continue  # water point not on the official list: leave it off the dashboard
             wp = str(get_field(s, f.get("waterpoint_other")) or "").strip() or "Other"
         rows.append({
             "id": s.get("_id"),
@@ -186,6 +189,8 @@ def normalise(subs, cfg, tz):
             "action": label(cfg, "action", get_field(s, f.get("action"))),
         })
     rows.sort(key=lambda r: (r["date"], r["ts"]), reverse=True)
+    if skipped_other:
+        print(f"Left out {skipped_other} submission(s) with settlement 'other'.")
     return rows
 
 

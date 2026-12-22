@@ -3,6 +3,7 @@
   "organisation": "RUWASSA · Directorate of Operations",
   "timezone": "Africa/Lagos",
   "history_days": 30,
+  "exclude_other_waterpoints": true,
   "frc_target": { "min": 0.2, "max": 0.5 },
   "frc_bands": {
     "Under": "No/Inadequate residual (< 0.2 mg/L)",
