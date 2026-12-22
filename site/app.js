@@ -218,15 +218,14 @@
 
     // alert lists
     // water points on the list with no reading in the selected dates
-    var lastSeen = {};  // newest reading on or before the end of the period, per water point
+    var lastSeen = {};  // newest reading of each water point (any date up to today)
     recs.forEach(function (r) {
-      if (r.date > state.to) return;
       var k2 = key(r), prev = lastSeen[k2];
       if (!prev || r.date > prev.date || (r.date === prev.date && r.ts > prev.ts)) lastSeen[k2] = r;
     });
     var nr = missing.map(function (w) {
       var last = lastSeen[key(w)];
-      return { w: w, last: last, gap: last ? daysBetween(last.date, state.to) - 1 : null };
+      return { w: w, last: last, gap: last ? daysBetween(last.date, today()) - 1 : null };
     }).sort(function (a, b) {
       var ga = a.gap === null ? 1e9 : a.gap, gb = b.gap === null ? 1e9 : b.gap;
       return gb - ga || a.w.lga.localeCompare(b.w.lga) || a.w.waterpoint.localeCompare(b.w.waterpoint);
@@ -250,7 +249,7 @@
       var fc = el("td", "num"), chip = el("span", "chip " + ({ "In range": "ok", Under: "under", Over: "over" }[statusOf(lf, t)] || "none"), lf === null ? "–" : lf.toFixed(2));
       fc.appendChild(chip);
       row.appendChild(fc);
-      row.appendChild(el("td", "days" + (x.gap === null || x.gap >= 3 ? " long" : ""), x.gap === null ? (d.history_days || 30) + "+" : String(x.gap)));
+      row.appendChild(el("td", "days" + (x.gap === null || x.gap >= 3 ? " long" : ""), x.gap === null ? (d.history_days || 30) + "+ days" : x.gap === 0 ? "Today" : x.gap === 1 ? "1 day" : x.gap + " days"));
       nb.appendChild(row);
     });
     $("nr-none").hidden = nr.length > 0;
