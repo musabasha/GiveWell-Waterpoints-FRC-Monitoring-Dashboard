@@ -20,7 +20,6 @@ Your KoboToolbox API key is kept in GitHub's encrypted **Secrets**. It is never 
 | `site/data/` | Data files written by the workflow (`frc.json`, `frc.csv`). They contain sample data until Kobo is connected |
 | `scripts/fetch_kobo.py` | Pulls submissions from KoboToolbox and writes the data files |
 | `config.json` | Your Kobo question names, the FRC target range and display labels |
-| `waterpoints.example.csv` | Template for your list of waterpoints (optional) |
 | `.github/workflows/update-dashboard.yml` | The scheduled job that refreshes and publishes the site |
 
 ---
@@ -69,10 +68,8 @@ Also check:
 - `"values"`: which choice names mean a **fault** (`chlorinator_fault`) or **low stock** (`stock_low`).
 - `"labels"`: how choice names are displayed. For example, to show `mmc` as `MMC`, set `"lga": { "mmc": "MMC", "jere": "Jere" }`.
 
-### 6. (Optional) List your waterpoints
-> `waterpoints.csv` holds the official list (34 water points). A settlement that reports but isn't on the list is **added automatically** and marked *(new)* on the dashboard. The workflow log names it under "new settlement added from submissions". To make it permanent, add it to `waterpoints.csv`.
-
-Copy `waterpoints.example.csv` to **`waterpoints.csv`** and list every waterpoint with its LGA. The dashboard then shows which waterpoints **have not reported** today. Without this file, it expects every waterpoint that reported in the last 30 days.
+### 6. Water point list (automatic)
+The list of water points is built automatically from **all** KoboCollect submissions. Every settlement that has ever submitted (except "Other") is on it, so a new settlement appears as soon as its first report arrives. It is tagged **New** during its first week. The **Water points not reported** table shows, for each settlement with no reading on the selected dates, when it last reported and how many days ago. The workflow log lists settlements that haven't reported in the last 60 days.
 
 ### 7. Run it
 Go to **Actions → Update FRC dashboard → Run workflow**. When it turns green (about 1 minute), your dashboard is live at:
@@ -99,6 +96,6 @@ https://musabasha.github.io/GiveWell-Waterpoints-FRC-Monitoring-Dashboard/data/f
 - **Privacy:** the site is public. Only the fields in `config.json` are published. Operator names, phone numbers, GPS points and photos in the Kobo form are **never copied** to the site. Don't map a personal field into `config.json`.
 - **Timing:** GitHub sometimes starts scheduled jobs a few minutes late, so updates can take 15–30 minutes to appear. The dot in the header turns amber if the data is more than 45 minutes old.
 - **Staying on:** GitHub pauses scheduled jobs in public repositories after 60 days without activity. The workflow's `keepalive` job re-enables itself on each scheduled run so it keeps running. If it is ever paused, open **Actions → Update FRC dashboard → Enable workflow**.
-- **History:** the dashboard keeps the last 30 days (`history_days` in `config.json`). Your full data stays in KoboToolbox.
+- **History:** the dashboard shows the last 60 days of readings (`history_days` in `config.json`). The water point list and each one's last report use all submissions. Your full data stays in KoboToolbox.
 - **Troubleshooting:** if a run fails, open it on the **Actions** tab. The error message says whether the API key, the asset UID or the server address is wrong.
 - **Testing on your computer:** run `python scripts/fetch_kobo.py` (it writes sample data when no key is set), then `python -m http.server -d site 8000` and open http://localhost:8000.

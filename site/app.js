@@ -141,7 +141,7 @@
     var count = function (s) { return withVal.filter(function (r) { return statusOf(r.frc, t) === s; }).length; };
 
     $("k-reported").textContent = expected.length ? Object.keys(reported).length + " / " + expected.length : Object.keys(reported).length;
-    var added = expected.filter(function (w) { return w.added; }).length;
+    var added = expected.filter(function (w) { return w.new; }).length;
     $("k-missing").textContent = expected.length ? missing.length + " not reported " + periodWord + (added ? " · " + added + " new" : "") : "water points with a reading";
     $("k-compliance").textContent = fmtPct(pct(count("In range"), withVal.length));
     $("k-under").textContent = count("Under");
@@ -225,19 +225,14 @@
 
     // alert lists
     // water points on the list with no reading in the selected dates
-    var lastSeen = {};  // newest reading of each water point (any date up to today)
-    recs.forEach(function (r) {
-      var k2 = key(r), prev = lastSeen[k2];
-      if (!prev || r.date > prev.date || (r.date === prev.date && r.ts > prev.ts)) lastSeen[k2] = r;
-    });
-    var nr = missing.map(function (w) {
-      var last = lastSeen[key(w)];
+    var nr = missing.map(function (w) {  // last report comes from the full KoboCollect history
+      var last = w.last_date ? { date: w.last_date, frc: w.last_frc, ward: w.ward } : null;
       return { w: w, last: last, gap: last ? daysBetween(last.date, today()) - 1 : null };
     }).sort(function (a, b) {
       var ga = a.gap === null ? 1e9 : a.gap, gb = b.gap === null ? 1e9 : b.gap;
       return gb - ga || a.w.lga.localeCompare(b.w.lga) || a.w.waterpoint.localeCompare(b.w.waterpoint);
     });
-    $("nr-sub").textContent = (d.waterpoints_from_list ? "On the water point list" : "Reported in the last " + (d.history_days || 30) + " days")
+    $("nr-sub").textContent = "Settlements that have submitted on KoboCollect before"
       + " but no reading " + (single ? "on " + niceDay(state.to) : "from " + rangeText(state.from, state.to))
       + (state.lga === "All" ? "" : " · " + state.lga) + " · Supervisor to follow up";
     $("nr-count").textContent = nr.length + " of " + expected.length;
@@ -247,16 +242,16 @@
     nr.forEach(function (x) {
       var row = el("tr"), name = el("td");
       name.appendChild(el("b", null, x.w.waterpoint + (x.w.name ? " · " + x.w.name : "")));
-      if (x.w.added) name.appendChild(el("span", "tag-new", "New"));
+      if (x.w.new) name.appendChild(el("span", "tag-new", "New"));
       row.appendChild(name);
       row.appendChild(el("td", null, x.w.lga));
       row.appendChild(el("td", null, x.w.ward || (x.last && x.last.ward) || "–"));
-      row.appendChild(el("td", x.last ? null : "muted", x.last ? niceDay(x.last.date) : "None in the last " + (d.history_days || 30) + " days"));
-      var lf = x.last && x.last.frc !== null ? x.last.frc : null;
+      row.appendChild(el("td", x.last ? null : "muted", x.last ? niceDay(x.last.date) : "Never"));
+      var lf = x.last && x.last.frc !== null && x.last.frc !== undefined ? x.last.frc : null;
       var fc = el("td", "num"), chip = el("span", "chip " + ({ "In range": "ok", Under: "under", Over: "over" }[statusOf(lf, t)] || "none"), lf === null ? "–" : lf.toFixed(2));
       fc.appendChild(chip);
       row.appendChild(fc);
-      row.appendChild(el("td", "days" + (x.gap === null || x.gap >= 3 ? " long" : ""), x.gap === null ? (d.history_days || 30) + "+ days" : x.gap === 0 ? "Today" : x.gap === 1 ? "1 day" : x.gap + " days"));
+      row.appendChild(el("td", "days" + (x.gap === null || x.gap >= 3 ? " long" : ""), x.gap === null ? "–" : x.gap === 0 ? "Today" : x.gap === 1 ? "1 day" : x.gap + " days"));
       nb.appendChild(row);
     });
     $("nr-none").hidden = nr.length > 0;

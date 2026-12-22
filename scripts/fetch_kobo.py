@@ -137,9 +137,12 @@ def kobo_get(url, token):
     sys.exit(f"Could not reach KoboToolbox after several tries: {err}")
 
 
-def fetch_submissions(server, uid, token, since_utc):
-    query = json.dumps({"_submission_time": {"$gte": since_utc.strftime("%Y-%m-%dT%H:%M:%S")}})
-    params = urllib.parse.urlencode({"format": "json", "limit": PAGE_SIZE, "start": 0, "query": query})
+def fetch_submissions(server, uid, token, since_utc=None):
+    """All submissions, or only those since since_utc."""
+    params = {"format": "json", "limit": PAGE_SIZE, "start": 0}
+    if since_utc is not None:
+        params["query"] = json.dumps({"_submission_time": {"$gte": since_utc.strftime("%Y-%m-%dT%H:%M:%S")}})
+    params = urllib.parse.urlencode(params)
     url = f"{server.rstrip('/')}/api/v2/assets/{uid}/data/?{params}"
     out = []
     while url:
@@ -222,13 +225,21 @@ def sample_records(tz, days):
 
 
 # ---------------------------------------------------------------- outputs
-def load_registry(path):
-    if not path.exists():
-        return None
-    with open(path, encoding="utf-8-sig") as f:
-        return [{"lga": r["lga"].strip(), "ward": (r.get("ward") or "").strip(), "waterpoint": r["waterpoint"].strip(),
-                 "name": (r.get("name") or "").strip()}
-                for r in csv.DictReader(f) if r.get("lga") and r.get("waterpoint")]
+def build_registry(rows, today):
+    """The list of water points: every settlement that has ever submitted (all time), newest details first."""
+    reg = {}
+    for r in rows:  # rows are newest first
+        k = (r["lga"], r["waterpoint"])
+        if k not in reg:
+            reg[k] = {"lga": r["lga"], "ward": r.get("ward", ""), "waterpoint": r["waterpoint"], "name": "",
+                      "last_date": r["date"], "last_frc": r["frc"], "first_date": r["date"]}
+        else:
+            reg[k]["first_date"] = min(reg[k]["first_date"], r["date"])
+    new_since = (today - dt.timedelta(days=6)).strftime("%Y-%m-%d")
+    out = sorted(reg.values(), key=lambda w: (w["lga"], w["waterpoint"]))
+    for w in out:
+        w["new"] = w["first_date"] >= new_since  # first submitted in the last 7 days
+    return out
 
 
 def main():
@@ -244,43 +255,36 @@ def main():
     token, uid = os.environ.get("KOBO_TOKEN", "").strip(), clean_uid(os.environ.get("KOBO_ASSET_UID", ""))
     server = clean_server(os.environ.get("KOBO_SERVER", ""))
 
+    now = dt.datetime.now(tz)
     if token and uid:
-        since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)
         try:
-            subs = fetch_submissions(server, uid, token, since)
+            subs = fetch_submissions(server, uid, token)  # all time: the water point list comes from every submission
         except FormNotFound:
             sys.exit(f"KoboToolbox accepted the API key but found no form with this KOBO_ASSET_UID "
                      f"({len(uid)} characters) on {server} (HTTP 404). Set the secret to the code after "
                      f"/forms/ in your FRC form's KoboToolbox address, and make sure the form is deployed "
                      f"and owned by (or shared with) the account whose API key you used.")
-        records, sample = normalise(subs, cfg, tz), False
-        print(f"Fetched {len(subs)} submissions from KoboToolbox; {len(records)} shown on the dashboard "
-              f"({len(subs) - len(records)} left out, e.g. settlement recorded as 'Other').")
+        all_rows, sample = normalise(subs, cfg, tz), False
+        cutoff = (now - dt.timedelta(days=days - 1)).strftime("%Y-%m-%d")
+        records = [r for r in all_rows if cutoff <= r["date"] <= now.strftime("%Y-%m-%d")]
+        print(f"Fetched {len(subs)} submissions from KoboToolbox (all time); {len(all_rows)} usable after "
+              f"leaving out {len(subs) - len(all_rows)} (e.g. settlement recorded as 'Other'); "
+              f"{len(records)} in the last {days} days are shown on the dashboard.")
     else:
-        records, sample = sample_records(tz, min(days, 14)), True
+        all_rows = records = sample_records(tz, min(days, 14))
+        sample = True
         print("KOBO_TOKEN / KOBO_ASSET_UID not set: writing SAMPLE data.")
 
-    registry = load_registry(ROOT / "waterpoints.csv")
-    from_list = registry is not None
-    if from_list and not sample:
-        seen = {(r["lga"], r["waterpoint"]) for r in records}
-        listed = {(w["lga"], w["waterpoint"]) for w in registry}
-        quiet = sorted(listed - seen)
-        extra = sorted(seen - listed)
-        print(f"Water point list: {len(listed)}; with readings in the last {days} days: {len(listed & seen)}.")
-        for l, w in quiet:
-            print(f"  no readings: {l} / {w}")
-        for l, w in extra:
-            print(f"  new settlement added from submissions: {l} / {w}")
-        # any settlement that reports but isn't on the list yet is tracked too
-        wards = {}
-        for r in records:
-            wards.setdefault((r["lga"], r["waterpoint"]), r.get("ward", ""))
-        registry += [{"lga": l, "ward": wards.get((l, w), ""), "waterpoint": w, "name": "", "added": True}
-                     for l, w in extra]
-    if registry is None:  # no list supplied: expect every waterpoint seen in the history window
-        seen = {(r["lga"], r["waterpoint"]) for r in records}
-        registry = [{"lga": l, "waterpoint": w, "name": ""} for l, w in sorted(seen)]
+    # water point list: every settlement that has ever submitted, so it follows KoboCollect automatically
+    registry = build_registry(all_rows, now)
+    quiet = [w for w in registry if w["last_date"] < (now - dt.timedelta(days=days - 1)).strftime("%Y-%m-%d")]
+    print(f"Water points (unique settlements in all submissions): {len(registry)}; "
+          f"{len(registry) - len(quiet)} reported in the last {days} days.")
+    for w in quiet:
+        print(f"  last reported {w['last_date']}: {w['lga']} / {w['waterpoint']}")
+    for w in registry:
+        if w["new"]:
+            print(f"  new this week: {w['lga']} / {w['waterpoint']} (first reported {w['first_date']})")
 
     # parts of the dashboard to show: only questions the form actually has
     f = cfg.get("fields", {})
@@ -297,7 +301,7 @@ def main():
         "target": target,
         "history_days": days,
         "has": has,
-        "waterpoints_from_list": from_list,
+        "waterpoint_source": "submissions",
         "bands": cfg.get("frc_bands", {}),
         "waterpoints": registry,
         "records": records,
