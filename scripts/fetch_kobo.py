@@ -153,8 +153,11 @@ def normalise(subs, cfg, tz):
     f = cfg["fields"]
     fault_vals = {v.lower() for v in cfg.get("values", {}).get("chlorinator_fault", [])}
     low_vals = {v.lower() for v in cfg.get("values", {}).get("stock_low", [])}
+    exclude = {str(v).strip().lower() for v in cfg.get("exclude_waterpoint_values", [])}
     rows = []
     for s in subs:
+        if str(get_field(s, f.get("waterpoint")) or "").strip().lower() in exclude:
+            continue  # e.g. settlement recorded as "Other": left out of the dashboard
         t = parse_time(get_field(s, f.get("submitted_at")) or s.get("_submission_time"), tz)
         if t is None:
             continue
@@ -250,7 +253,8 @@ def main():
                      f"/forms/ in your FRC form's KoboToolbox address, and make sure the form is deployed "
                      f"and owned by (or shared with) the account whose API key you used.")
         records, sample = normalise(subs, cfg, tz), False
-        print(f"Fetched {len(subs)} submissions from KoboToolbox; {len(records)} usable.")
+        print(f"Fetched {len(subs)} submissions from KoboToolbox; {len(records)} shown on the dashboard "
+              f"({len(subs) - len(records)} left out, e.g. settlement recorded as 'Other').")
     else:
         records, sample = sample_records(tz, min(days, 14)), True
         print("KOBO_TOKEN / KOBO_ASSET_UID not set: writing SAMPLE data.")

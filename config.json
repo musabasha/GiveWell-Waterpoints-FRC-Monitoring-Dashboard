@@ -23,6 +23,8 @@
     "action": null
   },
 
+  "exclude_waterpoint_values": ["other"],
+
   "values": {
     "chlorinator_fault": ["faulty", "fault", "not_working", "broken", "no"],
     "stock_low": ["low", "out_of_stock", "finished", "none", "empty"]
