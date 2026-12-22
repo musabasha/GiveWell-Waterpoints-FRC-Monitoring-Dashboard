@@ -139,16 +139,24 @@ def kobo_get(url, token):
 
 def fetch_submissions(server, uid, token, since_utc=None):
     """All submissions, or only those since since_utc."""
-    params = {"format": "json", "limit": PAGE_SIZE, "start": 0}
+    # a fixed sort keeps paging stable, so no record is skipped or repeated between pages
+    params = {"format": "json", "limit": PAGE_SIZE, "start": 0, "sort": json.dumps({"_id": 1})}
     if since_utc is not None:
         params["query"] = json.dumps({"_submission_time": {"$gte": since_utc.strftime("%Y-%m-%dT%H:%M:%S")}})
     params = urllib.parse.urlencode(params)
     url = f"{server.rstrip('/')}/api/v2/assets/{uid}/data/?{params}"
-    out = []
+    out, seen, total = [], set(), None
     while url:
         page = kobo_get(url, token)
-        out.extend(page.get("results", []))
+        total = page.get("count", total)
+        for sub in page.get("results", []):
+            if sub.get("_id") in seen:
+                continue
+            seen.add(sub.get("_id"))
+            out.append(sub)
         url = page.get("next")
+    if total is not None and total != len(out):
+        print(f"Note: KoboToolbox reports {total} submissions; {len(out)} unique were downloaded.")
     return out
 
 
