@@ -1,4 +1,5 @@
 :root{--navy:#0B3C49;--teal:#127A8A;--teal-dark:#0E5F6B;--ice:#E3F3F6;--ground:#F4F8F9;--line:#D7E6EA;--muted:#4A6670;--text2:#2E4A52;--under:#A3381F;--under-bg:#FBEDEA;--over:#7A4A00;--over-bg:#FDF3E3;--ok:#1E6B3A;--ok-bg:#E3F4EA}
+[hidden]{display:none !important}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ground);color:var(--navy);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:var(--teal)}a:hover{color:var(--navy)}

@@ -38,7 +38,7 @@
   <section class="head-row">
     <div>
       <h1 id="day-heading">Today’s chlorination status</h1>
-      <p class="muted">Target FRC at the waterpoint: <b id="target-text">–</b> · readings outside this range are flagged</p>
+      <p class="muted">Acceptable FRC: <b id="target-text">–</b> · below is inadequate, above is high residual</p>
     </div>
     <div class="controls">
       <label class="field"><span>Date</span><select id="date-select"></select></label>
@@ -47,21 +47,21 @@
   </section>
 
   <section class="kpis" aria-label="Key figures">
-    <div class="kpi"><span class="kpi-label">Waterpoints reported</span><span class="kpi-value" id="k-reported">–</span><span class="kpi-note" id="k-missing"></span></div>
-    <div class="kpi dark"><span class="kpi-label">FRC compliance</span><span class="kpi-value" id="k-compliance">–</span><span class="kpi-note">of readings in the target range</span></div>
-    <div class="kpi"><span class="kpi-label">Under-chlorinated</span><span class="kpi-value under" id="k-under">–</span><span class="kpi-note" id="k-under-note"></span></div>
-    <div class="kpi"><span class="kpi-label">Over-chlorinated</span><span class="kpi-value over" id="k-over">–</span><span class="kpi-note" id="k-over-note"></span></div>
-    <div class="kpi"><span class="kpi-label">Technical faults</span><span class="kpi-value" id="k-faults">–</span><span class="kpi-note">for RUWASSA Technical Team</span></div>
-    <div class="kpi"><span class="kpi-label">Low chlorine stock</span><span class="kpi-value" id="k-stock">–</span><span class="kpi-note">restock by Supervisor</span></div>
+    <div class="kpi"><span class="kpi-label">Water points reported</span><span class="kpi-value" id="k-reported">–</span><span class="kpi-note" id="k-missing"></span></div>
+    <div class="kpi dark"><span class="kpi-label">Acceptable FRC</span><span class="kpi-value" id="k-compliance">–</span><span class="kpi-note" id="k-compliance-note">of readings in the acceptable range</span></div>
+    <div class="kpi"><span class="kpi-label">Inadequate residual</span><span class="kpi-value under" id="k-under">–</span><span class="kpi-note" id="k-under-note"></span></div>
+    <div class="kpi"><span class="kpi-label">High residual</span><span class="kpi-value over" id="k-over">–</span><span class="kpi-note" id="k-over-note"></span></div>
+    <div class="kpi" id="kpi-faults"><span class="kpi-label">Technical faults</span><span class="kpi-value" id="k-faults">–</span><span class="kpi-note">for RUWASSA Technical Team</span></div>
+    <div class="kpi" id="kpi-stock"><span class="kpi-label">Low chlorine stock</span><span class="kpi-value" id="k-stock">–</span><span class="kpi-note">restock by Supervisor</span></div>
   </section>
 
   <div class="row">
     <section class="card grow3" aria-labelledby="lga-h">
-      <div class="card-head"><h2 id="lga-h">Compliance by LGA</h2><span class="muted small">Readings in range ÷ readings received</span></div>
+      <div class="card-head"><h2 id="lga-h">Acceptable FRC by LGA</h2><span class="muted small">Acceptable readings ÷ readings received</span></div>
       <div id="lga-bars" class="bars"></div>
     </section>
     <section class="card grow2" aria-labelledby="trend-h">
-      <div class="card-head"><h2 id="trend-h">Compliance, last 7 days</h2><span class="muted small" id="trend-scope">All LGAs</span></div>
+      <div class="card-head"><h2 id="trend-h">Acceptable FRC, last 7 days</h2><span class="muted small" id="trend-scope">All LGAs</span></div>
       <div id="trend" class="trend" role="img" aria-label="Daily FRC compliance for the last seven days"></div>
     </section>
   </div>
@@ -73,7 +73,7 @@
     </div>
     <div class="table-box">
       <table>
-        <thead><tr><th>Time</th><th>Waterpoint</th><th>LGA</th><th>FRC (mg/L)</th><th>Status</th><th>Chlorinator</th><th>Chlorine stock</th><th>Action taken</th></tr></thead>
+        <thead><tr><th>Time</th><th>Settlement / water point</th><th>LGA</th><th id="th-ward">Ward</th><th>FRC (mg/L)</th><th>Status</th><th id="th-chl">Chlorinator</th><th id="th-stock">Chlorine stock</th><th id="th-action">Action taken</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
@@ -81,9 +81,9 @@
   </section>
 
   <div class="grid3" id="alerts">
-    <section class="card" aria-labelledby="miss-h"><h2 id="miss-h">Not reported</h2><p class="muted small">Supervisor to follow up with the operator</p><div id="missing" class="list"></div></section>
-    <section class="card" aria-labelledby="fault-h"><h2 id="fault-h">Technical faults</h2><p class="muted small">Escalated to the RUWASSA Technical Team for repair</p><div id="faults" class="list"></div></section>
-    <section class="card" aria-labelledby="stock-h"><h2 id="stock-h">Chlorine restock needed</h2><p class="muted small">Supervisor to restock</p><div id="lowstock" class="list"></div></section>
+    <section class="card" aria-labelledby="miss-h"><h2 id="miss-h">Not reported</h2><p class="muted small" id="miss-note">Supervisor to follow up with the operator</p><div id="missing" class="list"></div></section>
+    <section class="card" id="sec-faults" aria-labelledby="fault-h"><h2 id="fault-h">Technical faults</h2><p class="muted small">Escalated to the RUWASSA Technical Team for repair</p><div id="faults" class="list"></div></section>
+    <section class="card" id="sec-stock" aria-labelledby="stock-h"><h2 id="stock-h">Chlorine restock needed</h2><p class="muted small">Supervisor to restock</p><div id="lowstock" class="list"></div></section>
   </div>
 
   <section class="card source" id="source" aria-labelledby="src-h">

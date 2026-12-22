@@ -3,17 +3,24 @@
   "organisation": "RUWASSA · Directorate of Operations",
   "timezone": "Africa/Lagos",
   "history_days": 30,
-  "frc_target": { "min": 0.5, "max": 1.0 },
+  "frc_target": { "min": 0.2, "max": 0.5 },
+  "frc_bands": {
+    "Under": "No/Inadequate residual (< 0.2 mg/L)",
+    "In range": "Acceptable (0.2 - 0.5 mg/L)",
+    "Over": "High residual (> 0.5 mg/L)"
+  },
 
   "fields": {
-    "submitted_at": "_submission_time",
+    "submitted_at": "start",
+    "date": "monitoring_date",
     "lga": "lga",
     "ward": "ward",
-    "waterpoint": "waterpoint_id",
-    "frc": "frc_reading",
-    "chlorinator": "chlorinator_status",
-    "stock": "chlorine_stock",
-    "action": "action_taken"
+    "waterpoint": "settlement",
+    "waterpoint_other": "settlement_other",
+    "frc": "frc_level",
+    "chlorinator": null,
+    "stock": null,
+    "action": null
   },
 
   "values": {
@@ -24,8 +31,8 @@
   "labels": {
     "lga": {},
     "ward": {},
-    "chlorinator": { "working": "Working", "functional": "Working", "faulty": "Fault", "not_working": "Fault" },
-    "stock": { "ok": "OK", "adequate": "OK", "low": "Low", "out_of_stock": "Out of stock" },
-    "action": { "none": "None", "calibrated": "Calibrated chlorinator", "restock": "Restock requested", "fault_reported": "Fault reported to supervisor" }
+    "chlorinator": {},
+    "stock": {},
+    "action": {}
   }
 }

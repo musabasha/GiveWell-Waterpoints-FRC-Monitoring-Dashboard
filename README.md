@@ -47,6 +47,8 @@ In the repository, go to **Settings → Secrets and variables → Actions**.
   - `KOBO_SERVER` = for example `https://eu.kobotoolbox.org`
 
 ### 5. Match `config.json` to your form
+> **Already done for the `daily_frc_monitoring` KoboToolbox form:** `monitoring_date` → date, `lga`, `ward`, `settlement` (or `settlement_other`) → water point, `frc_level` → FRC, with the form's bands: below 0.2 mg/L inadequate, 0.2–0.5 acceptable, above 0.5 high. Enumerator names, GPS, photos and comments are not published. That form has no chlorinator, stock or action questions, so those parts of the dashboard are hidden (their fields are `null`). If you add those questions later, put their names in `config.json` and they will appear.
+
 Open `config.json` (click the pencil icon on GitHub to edit it). Under `"fields"`, set each value to the **name** of the matching question in your XLSForm. Use the `name` column, not the label:
 
 | Dashboard field | Default question name | Meaning |

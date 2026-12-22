@@ -160,14 +160,21 @@ def normalise(subs, cfg, tz):
             continue
         chl_raw = str(get_field(s, f.get("chlorinator")) or "").strip()
         stock_raw = str(get_field(s, f.get("stock")) or "").strip()
+        # the day the reading is for (a date question), else the day it was taken/submitted
+        day = str(get_field(s, f.get("date")) or "")[:10]
+        if not re.match(r"\d{4}-\d{2}-\d{2}$", day):
+            day = t.strftime("%Y-%m-%d")
+        wp = str(get_field(s, f.get("waterpoint")) or "").strip()
+        if wp.lower() == "other":  # "Other" choice: use the typed-in name
+            wp = str(get_field(s, f.get("waterpoint_other")) or "").strip() or "Other"
         rows.append({
             "id": s.get("_id"),
             "ts": t.isoformat(timespec="minutes"),
-            "date": t.strftime("%Y-%m-%d"),
+            "date": day,
             "time": t.strftime("%H:%M"),
             "lga": label(cfg, "lga", get_field(s, f.get("lga"))) or "Unknown LGA",
             "ward": label(cfg, "ward", get_field(s, f.get("ward"))),
-            "waterpoint": str(get_field(s, f.get("waterpoint")) or "Unknown").strip(),
+            "waterpoint": wp or "Unknown",
             "frc": to_float(get_field(s, f.get("frc"))),
             "chlorinator": label(cfg, "chlorinator", chl_raw),
             "fault": chl_raw.lower() in fault_vals,
@@ -175,7 +182,7 @@ def normalise(subs, cfg, tz):
             "stock_low": stock_raw.lower() in low_vals,
             "action": label(cfg, "action", get_field(s, f.get("action"))),
         })
-    rows.sort(key=lambda r: r["ts"], reverse=True)
+    rows.sort(key=lambda r: (r["date"], r["ts"]), reverse=True)
     return rows
 
 
@@ -249,9 +256,14 @@ def main():
         print("KOBO_TOKEN / KOBO_ASSET_UID not set: writing SAMPLE data.")
 
     registry = load_registry(ROOT / "waterpoints.csv")
+    from_list = registry is not None
     if registry is None:  # no list supplied: expect every waterpoint seen in the history window
         seen = {(r["lga"], r["waterpoint"]) for r in records}
         registry = [{"lga": l, "waterpoint": w, "name": ""} for l, w in sorted(seen)]
+
+    # parts of the dashboard to show: only questions the form actually has
+    f = cfg.get("fields", {})
+    has = {k: bool(sample or f.get(k)) for k in ("ward", "chlorinator", "stock", "action")}
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -263,19 +275,23 @@ def main():
         "sample": sample,
         "target": target,
         "history_days": days,
+        "has": has,
+        "waterpoints_from_list": from_list,
+        "bands": cfg.get("frc_bands", {}),
         "waterpoints": registry,
         "records": records,
     }
     (out / "frc.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     cols = ["date", "time", "lga", "ward", "waterpoint", "frc", "status", "chlorinator", "stock", "action"]
-    with open(out / "frc.csv", "w", newline="", encoding="utf-8-sig") as f:
-        w = csv.writer(f)
+    cols = [c for c in cols if has.get(c, True)]
+    with open(out / "frc.csv", "w", newline="", encoding="utf-8-sig") as fh:
+        w = csv.writer(fh)
         w.writerow(cols)
         for r in records:
-            w.writerow([r["date"], r["time"], r["lga"], r["ward"], r["waterpoint"],
-                        "" if r["frc"] is None else r["frc"], status_of(r["frc"], target),
-                        r["chlorinator"], r["stock"], r["action"]])
+            st = status_of(r["frc"], target)
+            row = dict(r, frc="" if r["frc"] is None else r["frc"], status=cfg.get("frc_bands", {}).get(st, st))
+            w.writerow([row[c] for c in cols])
     print(f"Wrote {len(records)} records to {out}/frc.json and frc.csv")
 
 

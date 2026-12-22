@@ -31,6 +31,7 @@
     if (frc > t.max) return "Over";
     return "In range";
   }
+  var NAMES = { "In range": "Acceptable", Under: "Inadequate", Over: "High", "No reading": "No reading" };
   function today() { return state.data.generated_at.slice(0, 10); }
 
   // ------------------------------------------------------------ loading
@@ -56,11 +57,17 @@
   // ------------------------------------------------------------ rendering
   function render() {
     var d = state.data, t = d.target, recs = d.records || [];
+    var has = d.has || { ward: true, chlorinator: true, stock: true, action: true };
+    $("th-ward").hidden = !has.ward;
+    $("th-chl").hidden = $("kpi-faults").hidden = $("sec-faults").hidden = !has.chlorinator;
+    $("th-stock").hidden = $("kpi-stock").hidden = $("sec-stock").hidden = !has.stock;
+    $("th-action").hidden = !has.action;
     document.title = d.title + " Dashboard";
     $("title").textContent = d.title;
     $("org").textContent = d.organisation || "";
     $("sample-banner").hidden = !d.sample;
     $("target-text").textContent = t.min.toFixed(1) + "–" + t.max.toFixed(1) + " mg/L";
+    $("k-compliance-note").textContent = "of readings at " + t.min.toFixed(1) + "–" + t.max.toFixed(1) + " mg/L";
 
     // sync status
     var gen = new Date(d.generated_at), ageMin = (Date.now() - gen.getTime()) / 60000;
@@ -88,7 +95,7 @@
     if (state.lga !== "All" && !lgas[state.lga]) state.lga = "All";
     pills($("lga-pills"), ["All"].concat(lgaList), state.lga, function (v) { return v === "All" ? "All LGAs" : v; }, function (v) { state.lga = v; render(); });
     pills($("status-pills"), ["All", "In range", "Under", "Over"], state.status,
-      function (v) { return { All: "All readings", "In range": "In range", Under: "Under-chlorinated", Over: "Over-chlorinated" }[v]; },
+      function (v) { return v === "All" ? "All readings" : NAMES[v] + (v === "Under" ? " (< " + t.min + ")" : v === "Over" ? " (> " + t.max + ")" : ""); },
       function (v) { state.status = v; render(); });
 
     var inLga = function (x) { return state.lga === "All" || x.lga === state.lga; };
@@ -102,12 +109,12 @@
     var count = function (s) { return withVal.filter(function (r) { return statusOf(r.frc, t) === s; }).length; };
 
     $("k-reported").textContent = expected.length ? Object.keys(reported).length + " / " + expected.length : Object.keys(reported).length;
-    $("k-missing").textContent = expected.length ? missing.length + " not yet reported" : "waterpoints with a reading";
+    $("k-missing").textContent = expected.length ? missing.length + " not reported on this date" : "water points with a reading";
     $("k-compliance").textContent = fmtPct(pct(count("In range"), withVal.length));
     $("k-under").textContent = count("Under");
-    $("k-under-note").textContent = "below " + t.min.toFixed(1) + " mg/L · recalibrate";
+    $("k-under-note").textContent = "below " + t.min.toFixed(1) + " mg/L · increase dosing";
     $("k-over").textContent = count("Over");
-    $("k-over-note").textContent = "above " + t.max.toFixed(1) + " mg/L · recalibrate";
+    $("k-over-note").textContent = "above " + t.max.toFixed(1) + " mg/L · reduce dosing";
     $("k-faults").textContent = day.filter(function (r) { return r.fault; }).length;
     $("k-stock").textContent = day.filter(function (r) { return r.stock_low; }).length;
 
@@ -162,18 +169,20 @@
       tr2.appendChild(el("td", "muted", r.time));
       tr2.appendChild(el("td", null, r.waterpoint)).style.fontWeight = "600";
       tr2.appendChild(el("td", null, r.lga));
+      if (has.ward) tr2.appendChild(el("td", null, r.ward || "–"));
       tr2.appendChild(el("td", "num", r.frc === null ? "–" : r.frc.toFixed(2)));
-      var c = el("td"); c.appendChild(el("span", "chip " + ({ "In range": "ok", Under: "under", Over: "over" }[s] || "none"), s)); tr2.appendChild(c);
-      tr2.appendChild(el("td", r.fault ? "bad" : "good", r.chlorinator || "–"));
-      tr2.appendChild(el("td", r.stock_low ? "warn" : null, r.stock || "–"));
-      tr2.appendChild(el("td", null, r.action || "–"));
+      var c = el("td"); c.appendChild(el("span", "chip " + ({ "In range": "ok", Under: "under", Over: "over" }[s] || "none"), NAMES[s] || s)); tr2.appendChild(c);
+      if (has.chlorinator) tr2.appendChild(el("td", r.fault ? "bad" : "good", r.chlorinator || "–"));
+      if (has.stock) tr2.appendChild(el("td", r.stock_low ? "warn" : null, r.stock || "–"));
+      if (has.action) tr2.appendChild(el("td", null, r.action || "–"));
       tb.appendChild(tr2);
     });
     $("no-rows").hidden = rows.length > 0;
     $("row-count").textContent = rows.length + " reading" + (rows.length === 1 ? "" : "s") + " · newest first";
 
     // alert lists
-    list($("missing"), missing, function (w) { return [w.waterpoint + (w.name ? " · " + w.name : ""), w.lga]; }, "item", "All waterpoints have reported.");
+    $("miss-note").textContent = d.waterpoints_from_list ? "Supervisor to follow up with the operator" : "Reported in the last " + (d.history_days || 30) + " days but not on this date";
+    list($("missing"), missing, function (w) { return [w.waterpoint + (w.name ? " · " + w.name : ""), w.lga]; }, "item", "All water points have reported.");
     list($("faults"), day.filter(function (r) { return r.fault; }), function (r) { return [r.waterpoint + " · " + r.lga, "Reported " + r.time]; }, "item fault", "No faults reported.");
     list($("lowstock"), day.filter(function (r) { return r.stock_low; }), function (r) { return [r.waterpoint + " · " + r.lga, r.stock || "Low"]; }, "item stock", "No restock requests.");
 
