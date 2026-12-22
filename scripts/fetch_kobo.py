@@ -271,7 +271,13 @@ def main():
         for l, w in quiet:
             print(f"  no readings: {l} / {w}")
         for l, w in extra:
-            print(f"  not on the list (check spelling): {l} / {w}")
+            print(f"  new settlement added from submissions: {l} / {w}")
+        # any settlement that reports but isn't on the list yet is tracked too
+        wards = {}
+        for r in records:
+            wards.setdefault((r["lga"], r["waterpoint"]), r.get("ward", ""))
+        registry += [{"lga": l, "ward": wards.get((l, w), ""), "waterpoint": w, "name": "", "added": True}
+                     for l, w in extra]
     if registry is None:  # no list supplied: expect every waterpoint seen in the history window
         seen = {(r["lga"], r["waterpoint"]) for r in records}
         registry = [{"lga": l, "waterpoint": w, "name": ""} for l, w in sorted(seen)]
