@@ -102,3 +102,4 @@ table.nr-table{min-width:720px}
 .nr-count.zero{color:var(--ok)}
 .tag-new{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--ice);color:var(--teal-dark);font-size:11px;font-weight:700}
 .days{font-weight:700}.days.long{color:#8F3220}
+#lga-select{min-width:180px}

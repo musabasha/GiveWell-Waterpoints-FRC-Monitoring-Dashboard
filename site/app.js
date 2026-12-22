@@ -117,7 +117,14 @@
     recs.forEach(function (r) { lgas[r.lga] = true; });
     var lgaList = Object.keys(lgas).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });
     if (state.lga !== "All" && !lgas[state.lga]) state.lga = "All";
-    pills($("lga-pills"), ["All"].concat(lgaList), state.lga, function (v) { return v === "All" ? "All LGAs" : v; }, function (v) { state.lga = v; render(); });
+    var ls = $("lga-select");
+    clear(ls);
+    ["All"].concat(lgaList).forEach(function (v) {
+      var o = el("option", null, v === "All" ? "All LGAs" : v);
+      o.value = v;
+      if (v === state.lga) o.selected = true;
+      ls.appendChild(o);
+    });
     pills($("status-pills"), ["All", "In range", "Under", "Over"], state.status,
       function (v) { return v === "All" ? "All readings" : NAMES[v] + (v === "Under" ? " (< " + t.min + ")" : v === "Over" ? " (> " + t.max + ")" : ""); },
       function (v) { state.status = v; render(); });
@@ -284,6 +291,7 @@
   // ------------------------------------------------------------ events
   $("date-from").addEventListener("change", function (e) { if (e.target.value) { state.from = e.target.value; render(); } });
   $("date-to").addEventListener("change", function (e) { if (e.target.value) { state.to = e.target.value; render(); } });
+  $("lga-select").addEventListener("change", function (e) { state.lga = e.target.value; render(); });
   $("refresh").addEventListener("click", function () { load(true); });
   $("copy-csv").addEventListener("click", function (e) {
     var url = new URL("data/frc.csv", window.location.href).href, btn = e.currentTarget;
