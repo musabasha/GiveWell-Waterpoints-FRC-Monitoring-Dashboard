@@ -70,6 +70,8 @@ Also check:
 - `"labels"`: how choice names are displayed. For example, to show `mmc` as `MMC`, set `"lga": { "mmc": "MMC", "jere": "Jere" }`.
 
 ### 6. (Optional) List your waterpoints
+> `waterpoints.csv` holds the official list (34 water points). A settlement that reports but isn't on the list is **added automatically** and marked *(new)* on the dashboard. The workflow log names it under "new settlement added from submissions". To make it permanent, add it to `waterpoints.csv`.
+
 Copy `waterpoints.example.csv` to **`waterpoints.csv`** and list every waterpoint with its LGA. The dashboard then shows which waterpoints **have not reported** today. Without this file, it expects every waterpoint that reported in the last 30 days.
 
 ### 7. Run it

@@ -109,7 +109,8 @@
     var count = function (s) { return withVal.filter(function (r) { return statusOf(r.frc, t) === s; }).length; };
 
     $("k-reported").textContent = expected.length ? Object.keys(reported).length + " / " + expected.length : Object.keys(reported).length;
-    $("k-missing").textContent = expected.length ? missing.length + " not reported on this date" : "water points with a reading";
+    var added = expected.filter(function (w) { return w.added; }).length;
+    $("k-missing").textContent = expected.length ? missing.length + " not reported on this date" + (added ? " · " + added + " new" : "") : "water points with a reading";
     $("k-compliance").textContent = fmtPct(pct(count("In range"), withVal.length));
     $("k-under").textContent = count("Under");
     $("k-under-note").textContent = "below " + t.min.toFixed(1) + " mg/L · increase dosing";
@@ -182,7 +183,7 @@
 
     // alert lists
     $("miss-note").textContent = d.waterpoints_from_list ? "Supervisor to follow up with the operator" : "Reported in the last " + (d.history_days || 30) + " days but not on this date";
-    list($("missing"), missing, function (w) { return [w.waterpoint + (w.name ? " · " + w.name : ""), w.lga + (w.ward ? " · " + w.ward : "")]; }, "item", "All water points have reported.");
+    list($("missing"), missing, function (w) { return [w.waterpoint + (w.name ? " · " + w.name : "") + (w.added ? " (new)" : ""), w.lga + (w.ward ? " · " + w.ward : "")]; }, "item", "All water points have reported.");
     list($("faults"), day.filter(function (r) { return r.fault; }), function (r) { return [r.waterpoint + " · " + r.lga, "Reported " + r.time]; }, "item fault", "No faults reported.");
     list($("lowstock"), day.filter(function (r) { return r.stock_low; }), function (r) { return [r.waterpoint + " · " + r.lga, r.stock || "Low"]; }, "item stock", "No restock requests.");
 
