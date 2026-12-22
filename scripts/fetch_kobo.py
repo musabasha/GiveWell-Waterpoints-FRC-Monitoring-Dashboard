@@ -21,6 +21,7 @@ import csv
 import datetime as dt
 import json
 import os
+import re
 import random
 import sys
 import time
@@ -101,6 +102,23 @@ def status_of(frc, target):
 
 
 # ---------------------------------------------------------------- Kobo
+class FormNotFound(Exception):
+    pass
+
+
+def clean_uid(value):
+    """Accept a bare UID or a pasted KoboToolbox link (.../#/forms/<UID>/summary)."""
+    v = (value or "").strip().strip('"').strip("'")
+    m = re.search(r"/forms/([A-Za-z0-9]+)", v) or re.search(r"/assets/([A-Za-z0-9]+)", v)
+    return m.group(1) if m else re.sub(r"[^A-Za-z0-9]", "", v)
+
+
+def clean_server(value):
+    v = (value or "").strip() or "https://kf.kobotoolbox.org"
+    m = re.match(r"(https?://[^/#?]+)", v if "://" in v else "https://" + v)
+    return m.group(1)
+
+
 def kobo_get(url, token):
     req = urllib.request.Request(url, headers={"Authorization": f"Token {token}", "Accept": "application/json"})
     for attempt in range(4):
@@ -111,7 +129,7 @@ def kobo_get(url, token):
             if e.code in (401, 403):
                 sys.exit(f"KoboToolbox refused the API key (HTTP {e.code}). Check the KOBO_TOKEN secret.")
             if e.code == 404:
-                sys.exit("KoboToolbox could not find the form (HTTP 404). Check KOBO_ASSET_UID and KOBO_SERVER.")
+                raise FormNotFound()
             err = e
         except urllib.error.URLError as e:
             err = e
@@ -212,12 +230,18 @@ def main():
     tz = ZoneInfo(cfg.get("timezone", "UTC"))
     days = int(cfg.get("history_days", 30))
     target = cfg.get("frc_target", {"min": 0.5, "max": 1.0})
-    token, uid = os.environ.get("KOBO_TOKEN", "").strip(), os.environ.get("KOBO_ASSET_UID", "").strip()
-    server = os.environ.get("KOBO_SERVER", "").strip() or "https://kf.kobotoolbox.org"
+    token, uid = os.environ.get("KOBO_TOKEN", "").strip(), clean_uid(os.environ.get("KOBO_ASSET_UID", ""))
+    server = clean_server(os.environ.get("KOBO_SERVER", ""))
 
     if token and uid:
         since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)
-        subs = fetch_submissions(server, uid, token, since)
+        try:
+            subs = fetch_submissions(server, uid, token, since)
+        except FormNotFound:
+            sys.exit(f"KoboToolbox accepted the API key but found no form with this KOBO_ASSET_UID "
+                     f"({len(uid)} characters) on {server} (HTTP 404). Set the secret to the code after "
+                     f"/forms/ in your FRC form's KoboToolbox address, and make sure the form is deployed "
+                     f"and owned by (or shared with) the account whose API key you used.")
         records, sample = normalise(subs, cfg, tz), False
         print(f"Fetched {len(subs)} submissions from KoboToolbox; {len(records)} usable.")
     else:
