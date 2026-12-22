@@ -290,6 +290,12 @@ def main():
           f"{len(registry) - len(quiet)} reported in the last {days} days.")
     for w in quiet:
         print(f"  last reported {w['last_date']}: {w['lga']} / {w['waterpoint']}")
+    counts = {}
+    for r in all_rows:
+        counts[(r["lga"], r["waterpoint"])] = counts.get((r["lga"], r["waterpoint"]), 0) + 1
+    for w in registry:
+        print(f"  {w['lga']} / {w['ward']} / {w['waterpoint']}: {counts.get((w['lga'], w['waterpoint']), 0)} readings, "
+              f"first {w['first_date']}, last {w['last_date']}")
     for w in registry:
         if w["new"]:
             print(f"  new this week: {w['lga']} / {w['waterpoint']} (first reported {w['first_date']})")
