@@ -262,6 +262,16 @@ def main():
 
     registry = load_registry(ROOT / "waterpoints.csv")
     from_list = registry is not None
+    if from_list and not sample:
+        seen = {(r["lga"], r["waterpoint"]) for r in records}
+        listed = {(w["lga"], w["waterpoint"]) for w in registry}
+        quiet = sorted(listed - seen)
+        extra = sorted(seen - listed)
+        print(f"Water point list: {len(listed)}; with readings in the last {days} days: {len(listed & seen)}.")
+        for l, w in quiet:
+            print(f"  no readings: {l} / {w}")
+        for l, w in extra:
+            print(f"  not on the list (check spelling): {l} / {w}")
     if registry is None:  # no list supplied: expect every waterpoint seen in the history window
         seen = {(r["lga"], r["waterpoint"]) for r in records}
         registry = [{"lga": l, "waterpoint": w, "name": ""} for l, w in sorted(seen)]
