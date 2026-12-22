@@ -4,7 +4,8 @@
   var CHECK_EVERY_MS = 5 * 60 * 1000; // look for new data every 5 minutes while the page is open
   var STALE_AFTER_MIN = 45;           // the data file is normally rebuilt every ~15 minutes
 
-  var state = { data: null, date: null, lga: "All", status: "All" };
+  var state = { data: null, from: null, to: null, lga: "All", status: "All" };
+  var MAX_ROWS = 300; // longest table shown; the CSV has everything
   var $ = function (id) { return document.getElementById(id); };
 
   function el(tag, cls, text) {
@@ -33,6 +34,22 @@
   }
   var NAMES = { "In range": "Acceptable", Under: "Inadequate", Over: "High", "No reading": "No reading" };
   function today() { return state.data.generated_at.slice(0, 10); }
+  function firstDay() { return addDays(today(), -((state.data.history_days || 30) - 1)); }
+  function clampRange() {
+    var lo = firstDay(), hi = today();
+    if (!state.from || state.from < lo) state.from = lo;
+    if (!state.to || state.to > hi) state.to = hi;
+    if (state.from > hi) state.from = hi;
+    if (state.to < lo) state.to = lo;
+    if (state.from > state.to) { var x = state.from; state.from = state.to; state.to = x; }
+  }
+  function daysBetween(a, b) { return Math.round((parseDay(b) - parseDay(a)) / 86400000) + 1; }
+  function rangeText(a, b) {
+    if (a === b) return niceDay(a);
+    var da = parseDay(a), db = parseDay(b);
+    var left = da.getUTCDate() + " " + MONTHS[da.getUTCMonth()] + (da.getUTCFullYear() !== db.getUTCFullYear() ? " " + da.getUTCFullYear() : "");
+    return left + " – " + niceDay(b);
+  }
 
   // ------------------------------------------------------------ loading
   function load(manual) {
@@ -42,7 +59,8 @@
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (data) {
         state.data = data;
-        if (!state.date || state.date > today() || state.date < addDays(today(), -(data.history_days || 30) + 1)) state.date = today();
+        if (!state.from || !state.to) { state.from = state.to = today(); }
+        clampRange();
         $("error-banner").hidden = true;
         render();
       })
@@ -75,17 +93,23 @@
     $("sync-dot").className = "dot " + (ageMin < STALE_AFTER_MIN ? "live" : "stale");
     $("sync-text").textContent = (d.sample ? "Sample data · built " : "Updated from KoboToolbox ") + hhmm + ", " + niceDay(d.generated_at.slice(0, 10));
 
-    // date select
-    var sel = $("date-select");
-    clear(sel);
-    for (var i = 0; i < (d.history_days || 30); i++) {
-      var ds = addDays(today(), -i);
-      var o = el("option", null, i === 0 ? "Today, " + niceDay(ds) : i === 1 ? "Yesterday, " + niceDay(ds) : niceDay(ds));
-      o.value = ds;
-      if (ds === state.date) o.selected = true;
-      sel.appendChild(o);
-    }
-    $("day-heading").textContent = state.date === today() ? "Today’s chlorination status" : "Chlorination status, " + niceDay(state.date);
+    // date range
+    clampRange();
+    var single = state.from === state.to, nDays = daysBetween(state.from, state.to);
+    [["date-from", state.from], ["date-to", state.to]].forEach(function (p) {
+      var inp = $(p[0]); inp.min = firstDay(); inp.max = today(); inp.value = p[1];
+    });
+    var T = today(), H = d.history_days || 30;
+    var presets = [
+      ["Today", T, T], ["Yesterday", addDays(T, -1), addDays(T, -1)],
+      ["Last 7 days", addDays(T, -6), T], ["Last 30 days", addDays(T, -29), T], ["All " + H + " days", firstDay(), T]
+    ];
+    var cur = presets.filter(function (p) { return p[1] === state.from && p[2] === state.to; })[0];
+    pills($("date-presets"), presets, cur, function (p) { return p[0]; },
+      function (p) { state.from = p[1]; state.to = p[2]; render(); });
+    $("day-heading").textContent = single && state.to === T ? "Today’s chlorination status"
+      : "Chlorination status, " + rangeText(state.from, state.to) + (single ? "" : " (" + nDays + " days)");
+    var periodWord = single ? "on this date" : "in this period";
 
     // LGA list from the waterpoint list and the data
     var lgas = {};
@@ -99,7 +123,8 @@
       function (v) { state.status = v; render(); });
 
     var inLga = function (x) { return state.lga === "All" || x.lga === state.lga; };
-    var day = recs.filter(function (r) { return r.date === state.date && inLga(r); });
+    var inDates = function (r) { return r.date >= state.from && r.date <= state.to; };
+    var day = recs.filter(function (r) { return inDates(r) && inLga(r); });
     var expected = (d.waterpoints || []).filter(inLga);
     var key = function (x) { return x.lga + "|" + x.waterpoint; };
     var reported = {};
@@ -110,7 +135,7 @@
 
     $("k-reported").textContent = expected.length ? Object.keys(reported).length + " / " + expected.length : Object.keys(reported).length;
     var added = expected.filter(function (w) { return w.added; }).length;
-    $("k-missing").textContent = expected.length ? missing.length + " not reported on this date" + (added ? " · " + added + " new" : "") : "water points with a reading";
+    $("k-missing").textContent = expected.length ? missing.length + " not reported " + periodWord + (added ? " · " + added + " new" : "") : "water points with a reading";
     $("k-compliance").textContent = fmtPct(pct(count("In range"), withVal.length));
     $("k-under").textContent = count("Under");
     $("k-under-note").textContent = "below " + t.min.toFixed(1) + " mg/L · increase dosing";
@@ -123,12 +148,12 @@
     var bars = $("lga-bars");
     clear(bars);
     lgaList.forEach(function (l) {
-      var rs = recs.filter(function (r) { return r.date === state.date && r.lga === l && r.frc !== null; });
+      var rs = recs.filter(function (r) { return inDates(r) && r.lga === l && r.frc !== null; });
       var ok = rs.filter(function (r) { return statusOf(r.frc, t) === "In range"; }).length;
       var p = pct(ok, rs.length);
       var exp = (d.waterpoints || []).filter(function (w) { return w.lga === l; }).length;
       var got = {};
-      recs.forEach(function (r) { if (r.date === state.date && r.lga === l) got[r.waterpoint] = true; });
+      recs.forEach(function (r) { if (inDates(r) && r.lga === l) got[r.waterpoint] = true; });
       var row = el("div", "bar-row");
       row.appendChild(el("b", null, l));
       var track = el("div", "track"), fill = el("div", "fill");
@@ -143,20 +168,27 @@
     });
     if (!lgaList.length) bars.appendChild(el("p", "empty", "No data yet."));
 
-    // 7-day trend
+    // daily trend: the selected days, or the 7 days up to a single selected date
     $("trend-scope").textContent = state.lga === "All" ? "All LGAs" : state.lga;
+    var tStart = single ? addDays(state.to, -6) : state.from, tDays = single ? 7 : nDays;
+    $("trend-h").textContent = single ? "Acceptable FRC, last 7 days" : "Acceptable FRC by day";
     var tr = $("trend");
     clear(tr);
-    for (var k = 6; k >= 0; k--) {
-      var dd = addDays(state.date, -k);
+    tr.style.gridTemplateColumns = "repeat(" + tDays + ", minmax(0, 1fr))";
+    tr.style.gap = tDays > 14 ? "3px" : "8px";
+    tr.className = "trend" + (tDays > 14 ? " dense" : "");
+    var every = tDays > 31 ? 7 : tDays > 14 ? 3 : 1;
+    for (var k = tDays - 1; k >= 0; k--) {
+      var dd = addDays(tStart, tDays - 1 - k);
       var rs2 = recs.filter(function (r) { return r.date === dd && inLga(r) && r.frc !== null; });
       var p2 = pct(rs2.filter(function (r) { return statusOf(r.frc, t) === "In range"; }).length, rs2.length);
       var col = el("div", "tcol" + (k === 0 ? " current" : ""));
+      col.title = niceDay(dd) + ": " + fmtPct(p2) + " acceptable (" + rs2.length + " readings)";
       col.appendChild(el("span", "tv", fmtPct(p2)));
       var b2 = el("div", "tb");
       b2.style.height = Math.round(((p2 || 0) / 100) * 150) + "px";
       col.appendChild(b2);
-      col.appendChild(el("span", "td", k === 0 && dd === today() ? "Today" : shortDay(dd)));
+      col.appendChild(el("span", "td", (tDays - 1 - k) % every && k ? "\u00a0" : k === 0 && dd === today() ? "Today" : shortDay(dd)));
       tr.appendChild(col);
     }
 
@@ -164,9 +196,10 @@
     var rows = day.filter(function (r) { return state.status === "All" || statusOf(r.frc, t) === state.status; });
     var tb = $("rows");
     clear(tb);
-    rows.forEach(function (r) {
+    rows.slice(0, MAX_ROWS).forEach(function (r) {
       var s = statusOf(r.frc, t);
       var tr2 = el("tr");
+      tr2.appendChild(el("td", "muted", shortDay(r.date)));
       tr2.appendChild(el("td", "muted", r.time));
       tr2.appendChild(el("td", null, r.waterpoint)).style.fontWeight = "600";
       tr2.appendChild(el("td", null, r.lga));
@@ -179,10 +212,12 @@
       tb.appendChild(tr2);
     });
     $("no-rows").hidden = rows.length > 0;
-    $("row-count").textContent = rows.length + " reading" + (rows.length === 1 ? "" : "s") + " · newest first";
+    $("row-count").textContent = rows.length + " reading" + (rows.length === 1 ? "" : "s") + " · " + rangeText(state.from, state.to) + " · newest first";
+    $("rows-capped").hidden = rows.length <= MAX_ROWS;
+    $("rows-capped").textContent = "Showing the newest " + MAX_ROWS + " of " + rows.length + " readings. Download the CSV below for all of them.";
 
     // alert lists
-    $("miss-note").textContent = d.waterpoints_from_list ? "Supervisor to follow up with the operator" : "Reported in the last " + (d.history_days || 30) + " days but not on this date";
+    $("miss-note").textContent = d.waterpoints_from_list ? "No reading " + periodWord + " · Supervisor to follow up" : "Reported in the last " + (d.history_days || 30) + " days but not " + periodWord;
     list($("missing"), missing, function (w) { return [w.waterpoint + (w.name ? " · " + w.name : "") + (w.added ? " (new)" : ""), w.lga + (w.ward ? " · " + w.ward : "")]; }, "item", "All water points have reported.");
     list($("faults"), day.filter(function (r) { return r.fault; }), function (r) { return [r.waterpoint + " · " + r.lga, "Reported " + r.time]; }, "item fault", "No faults reported.");
     list($("lowstock"), day.filter(function (r) { return r.stock_low; }), function (r) { return [r.waterpoint + " · " + r.lga, r.stock || "Low"]; }, "item stock", "No restock requests.");
@@ -213,7 +248,8 @@
   }
 
   // ------------------------------------------------------------ events
-  $("date-select").addEventListener("change", function (e) { state.date = e.target.value; render(); });
+  $("date-from").addEventListener("change", function (e) { if (e.target.value) { state.from = e.target.value; render(); } });
+  $("date-to").addEventListener("change", function (e) { if (e.target.value) { state.to = e.target.value; render(); } });
   $("refresh").addEventListener("click", function () { load(true); });
   $("copy-csv").addEventListener("click", function (e) {
     var url = new URL("data/frc.csv", window.location.href).href, btn = e.currentTarget;

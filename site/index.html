@@ -41,7 +41,15 @@
       <p class="muted">Acceptable FRC: <b id="target-text">–</b> · below is inadequate, above is high residual</p>
     </div>
     <div class="controls">
-      <label class="field"><span>Date</span><select id="date-select"></select></label>
+      <div class="field">
+        <span id="date-label">Dates</span>
+        <div class="daterange" role="group" aria-labelledby="date-label">
+          <label class="sr-only" for="date-from">From</label><input type="date" id="date-from">
+          <span class="muted">to</span>
+          <label class="sr-only" for="date-to">To</label><input type="date" id="date-to">
+        </div>
+        <div class="pills mini" role="group" aria-label="Quick date ranges" id="date-presets"></div>
+      </div>
       <div class="field"><span id="lga-label">LGA</span><div class="pills" role="group" aria-labelledby="lga-label" id="lga-pills"></div></div>
     </div>
   </section>
@@ -73,11 +81,12 @@
     </div>
     <div class="table-box">
       <table>
-        <thead><tr><th>Time</th><th>Settlement / water point</th><th>LGA</th><th id="th-ward">Ward</th><th>FRC (mg/L)</th><th>Status</th><th id="th-chl">Chlorinator</th><th id="th-stock">Chlorine stock</th><th id="th-action">Action taken</th></tr></thead>
+        <thead><tr><th>Date</th><th>Time</th><th>Settlement / water point</th><th>LGA</th><th id="th-ward">Ward</th><th>FRC (mg/L)</th><th>Status</th><th id="th-chl">Chlorinator</th><th id="th-stock">Chlorine stock</th><th id="th-action">Action taken</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
     <p class="empty" id="no-rows" hidden>No readings match this filter.</p>
+    <p class="muted small" id="rows-capped" hidden></p>
   </section>
 
   <div class="grid3" id="alerts">

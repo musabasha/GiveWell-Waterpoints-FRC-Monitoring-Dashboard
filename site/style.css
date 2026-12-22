@@ -89,3 +89,10 @@ td.num{font-weight:700;font-variant-numeric:tabular-nums}
 .btn-outline{border:1px solid var(--teal);background:transparent;color:var(--navy)}
 footer{text-align:center}
 @media (max-width:640px){h1{font-size:24px;line-height:30px}.bar-row{grid-template-columns:80px minmax(0,1fr) 44px}.bar-row .bar-sub{display:none}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.daterange{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+input[type=date]{min-height:44px;padding:0 10px;border-radius:10px;border:1px solid #C9DCE1;background:#fff;color:var(--navy);font:inherit;font-size:14px;font-weight:600}
+input[type=date]:focus-visible{outline:3px solid #E8A33D;outline-offset:2px}
+.pills.mini .pill{min-height:36px;padding:0 10px;font-size:13px}
+.trend.dense .tv{display:none}
+.trend.dense .td{font-size:10px}
