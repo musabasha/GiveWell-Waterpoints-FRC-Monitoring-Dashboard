@@ -226,7 +226,8 @@ def load_registry(path):
     if not path.exists():
         return None
     with open(path, encoding="utf-8-sig") as f:
-        return [{"lga": r["lga"].strip(), "waterpoint": r["waterpoint"].strip(), "name": (r.get("name") or "").strip()}
+        return [{"lga": r["lga"].strip(), "ward": (r.get("ward") or "").strip(), "waterpoint": r["waterpoint"].strip(),
+                 "name": (r.get("name") or "").strip()}
                 for r in csv.DictReader(f) if r.get("lga") and r.get("waterpoint")]
 
 

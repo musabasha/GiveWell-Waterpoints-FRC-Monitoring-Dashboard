@@ -182,7 +182,7 @@
 
     // alert lists
     $("miss-note").textContent = d.waterpoints_from_list ? "Supervisor to follow up with the operator" : "Reported in the last " + (d.history_days || 30) + " days but not on this date";
-    list($("missing"), missing, function (w) { return [w.waterpoint + (w.name ? " · " + w.name : ""), w.lga]; }, "item", "All water points have reported.");
+    list($("missing"), missing, function (w) { return [w.waterpoint + (w.name ? " · " + w.name : ""), w.lga + (w.ward ? " · " + w.ward : "")]; }, "item", "All water points have reported.");
     list($("faults"), day.filter(function (r) { return r.fault; }), function (r) { return [r.waterpoint + " · " + r.lga, "Reported " + r.time]; }, "item fault", "No faults reported.");
     list($("lowstock"), day.filter(function (r) { return r.stock_low; }), function (r) { return [r.waterpoint + " · " + r.lga, r.stock || "Low"]; }, "item stock", "No restock requests.");
 
