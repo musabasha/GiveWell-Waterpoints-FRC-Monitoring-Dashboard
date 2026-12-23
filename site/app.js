@@ -82,7 +82,12 @@
   function render() {
     var d = state.data, t = d.target, recs = d.records || [];
     var has = d.has || { ward: true, chlorinator: true, stock: true, action: true };
-    $("th-ward").hidden = !has.ward;
+    $("th-lga").textContent = has.ward ? "LGA · Ward" : "LGA";
+    function placeCell(lga, ward) {  // LGA with the ward underneath, to save a column
+      var c = el("td", "place"); c.appendChild(el("span", null, lga));
+      if (has.ward && ward) c.appendChild(el("small", null, ward));
+      return c;
+    }
     $("th-chl").hidden = $("kpi-faults").hidden = $("sec-faults").hidden = !has.chlorinator;
     $("th-stock").hidden = $("kpi-stock").hidden = $("sec-stock").hidden = !has.stock;
     $("th-action").hidden = !has.action;
@@ -217,8 +222,7 @@
       tr2.appendChild(el("td", "muted", shortDay(r.date)));
       tr2.appendChild(el("td", "muted", r.time));
       tr2.appendChild(el("td", "wrapname", r.waterpoint)).style.fontWeight = "600";
-      tr2.appendChild(el("td", null, r.lga));
-      if (has.ward) tr2.appendChild(el("td", null, r.ward || "–"));
+      tr2.appendChild(placeCell(r.lga, r.ward));
       tr2.appendChild(el("td", "num", r.frc === null ? "–" : r.frc.toFixed(2)));
       var c = el("td"); c.appendChild(el("span", "chip " + ({ "In range": "ok", Under: "under", Over: "over" }[s] || "none"), NAMES[s] || s)); tr2.appendChild(c);
       if (has.chlorinator) tr2.appendChild(el("td", r.fault ? "bad" : "good", r.chlorinator || "–"));
@@ -299,8 +303,7 @@
       name.appendChild(el("b", null, x.w.waterpoint + (x.w.name ? " · " + x.w.name : "")));
       if (x.w.new) name.appendChild(el("span", "tag-new", "New"));
       row.appendChild(name);
-      row.appendChild(el("td", null, x.w.lga));
-      row.appendChild(el("td", null, x.w.ward || (x.last && x.last.ward) || "–"));
+      row.appendChild(placeCell(x.w.lga, x.w.ward || (x.last && x.last.ward)));
       row.appendChild(el("td", x.last ? null : "muted", x.last ? niceDay(x.last.date) : "Never"));
       var lf = x.last && x.last.frc !== null && x.last.frc !== undefined ? x.last.frc : null;
       var fc = el("td", "num"), chip = el("span", "chip " + ({ "In range": "ok", Under: "under", Over: "over" }[statusOf(lf, t)] || "none"), lf === null ? "–" : lf.toFixed(2));

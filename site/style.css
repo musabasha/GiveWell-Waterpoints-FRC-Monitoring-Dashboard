@@ -155,7 +155,9 @@ main>footer{text-align:center;padding-bottom:4px}
   .board table,.board table.nr-table,.board table.fd-table{min-width:0}
   .board th{padding:6px 8px;font-size:11px}
   .board td{padding:6px 8px;font-size:13px}
-  .board td.wrapname{white-space:normal;min-width:150px}
+  .board td.wrapname{white-space:normal;min-width:120px}
+  .board th{white-space:normal;vertical-align:bottom;line-height:14px}
+  .board td.place small{font-size:11px}
   .bars{gap:10px}.bar-row{font-size:13px;grid-template-columns:minmax(70px,100px) minmax(0,1fr) 42px}.bar-row .bar-sub{display:none}
   .trend{height:auto;flex:1;min-height:0}
   .tcol .td{padding-top:4px}
@@ -167,3 +169,4 @@ main>footer{text-align:center;padding-bottom:4px}
   .empty,.none-left{padding:6px;font-size:13px}
   main>footer{font-size:11px;padding:0}
 }
+td.place span{display:block}td.place small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
