@@ -105,12 +105,13 @@
       <span class="nr-count" id="nr-count"></span>
     </div>
     <div class="table-box scroll">
-      <table class="nr-table">
+      <table class="nr-table stack">
         <thead><tr><th>Settlement / water point</th><th>LGA · Ward</th><th>Last reported</th><th>Last FRC</th><th>Days since last reported</th></tr></thead>
         <tbody id="nr-rows"></tbody>
       </table>
     </div>
     <p class="none-left" id="nr-none" hidden>Every water point on the list has reported.</p>
+    <button type="button" class="show-more" id="nr-more" hidden></button>
   </section>
 
   <section class="card a-subs" id="submissions" aria-labelledby="subs-h">
@@ -119,12 +120,13 @@
       <div class="pills" role="group" aria-label="Filter by FRC status" id="status-pills"></div>
     </div>
     <div class="table-box scroll">
-      <table>
+      <table class="subs-table stack">
         <thead><tr><th>Date</th><th>Time</th><th>Settlement / water point</th><th id="th-lga">LGA · Ward</th><th>FRC (mg/L)</th><th>Status</th><th id="th-chl">Chlorinator</th><th id="th-stock">Chlorine stock</th><th id="th-action">Action taken</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
     <p class="empty" id="no-rows" hidden>No readings match this filter.</p>
+    <button type="button" class="show-more" id="rows-more" hidden></button>
     <p class="muted small" id="rows-capped" hidden></p>
   </section>
   </div>

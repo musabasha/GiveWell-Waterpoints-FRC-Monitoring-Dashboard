@@ -335,6 +335,10 @@
       nb.appendChild(row);
     });
     $("nr-none").hidden = nr.length > 0;
+    labelCells("nr-rows");
+    labelCells("rows");
+    collapse("nr-rows", "nr-more", 5, "nr");
+    collapse("rows", "rows-more", 8, "rows");
     list($("faults"), day.filter(function (r) { return r.fault; }), function (r) { return [r.waterpoint + " · " + r.lga, "Reported " + r.time]; }, "item fault", "No faults reported.");
     list($("lowstock"), day.filter(function (r) { return r.stock_low; }), function (r) { return [r.waterpoint + " · " + r.lga, r.stock || "Low"]; }, "item stock", "No restock requests.");
 
@@ -374,6 +378,30 @@
     var sm = svgEl("text", { x: cx, y: cy + 16, "text-anchor": "middle", "font-size": "9", fill: "#4A6670" });
     sm.textContent = tot ? "acceptable" : "no readings";
     svg.appendChild(big2); svg.appendChild(sm);
+  }
+
+  // on phones, long lists show their first few cards with a "Show all" button
+  var PHONE = window.matchMedia ? window.matchMedia("(max-width: 640px)") : { matches: false };
+  var expanded = {};
+  function collapse(tbodyId, btnId, limit, k) {
+    var tb = $(tbodyId), btn = $(btnId); if (!tb || !btn) return;
+    var rows = tb.rows, n = rows.length, cut = PHONE.matches && !expanded[k] && n > limit;
+    [].forEach.call(rows, function (tr, i) { tr.classList.toggle("collapsed", cut && i >= limit); });
+    btn.hidden = !(PHONE.matches && n > limit);
+    btn.textContent = expanded[k] ? "Show fewer" : "Show all " + n;
+    btn.onclick = function () { expanded[k] = !expanded[k]; collapse(tbodyId, btnId, limit, k); };
+  }
+  if (PHONE.addEventListener) PHONE.addEventListener("change", function () { if (state.data) render(); });
+
+  // give each cell its column name, so phones can show table rows as labelled cards
+  function labelCells(tbodyId) {
+    var tb = $(tbodyId); if (!tb) return;
+    var heads = [].filter.call(tb.parentNode.querySelectorAll("thead th"), function (th) { return !th.hidden; })
+      .map(function (th) { return th.textContent; });
+    [].forEach.call(tb.rows, function (tr) {
+      if (tr.cells.length !== heads.length) return;
+      [].forEach.call(tr.cells, function (td, i) { td.setAttribute("data-label", heads[i]); });
+    });
   }
 
   function pills(box, values, current, labelOf, onPick) {

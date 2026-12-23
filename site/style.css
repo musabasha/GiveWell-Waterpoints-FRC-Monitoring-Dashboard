@@ -65,7 +65,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #C9DCE
 .tcol .td{font-size:12px;color:var(--muted);border-top:1px solid var(--line);width:100%;text-align:center;padding-top:6px}
 
 .table-box{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:860px}
+table{width:100%;border-collapse:collapse}
 th{text-align:left;font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:11px 12px;border-bottom:1px solid #E8F0F2;font-size:14px;white-space:nowrap}
 td.num{font-weight:700;font-variant-numeric:tabular-nums}
@@ -98,14 +98,14 @@ input[type=date]:focus-visible{outline:3px solid #E8A33D;outline-offset:2px}
 .trend.dense .tv{display:none}
 .trend.dense .td{font-size:10px}
 .kpi-link{color:var(--muted);text-decoration:underline;text-underline-offset:3px}.kpi-link:hover{color:var(--navy)}
-table.nr-table{min-width:720px}
+
 .nr-count{font-family:"Space Grotesk",Inter,sans-serif;font-size:28px;font-weight:700;color:var(--under)}
 .nr-count.zero{color:var(--ok)}
 .tag-new{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--ice);color:var(--teal-dark);font-size:11px;font-weight:700}
 .days{font-weight:700}.days.long{color:#8F3220}
 #lga-select{min-width:180px}
 /* 5-day traffic light grid */
-table.fd-table{min-width:720px}
+
 .fd-table th.day,.fd-table td.day{text-align:center;width:92px}
 .fd-table td{padding:7px 10px}
 .fd-table tr.grp td{background:var(--ground);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:8px 10px}
@@ -216,3 +216,70 @@ td.place span{display:block}td.place small{display:block;font-size:12px;color:va
   .logo-partner{padding:4px 12px}
   .logo-partner img{height:30px}
 }
+/* ---------- responsive: tablets, small laptops and phones ---------- */
+td.wrapname{white-space:normal;min-width:140px}
+th{white-space:normal;vertical-align:bottom}
+@media (max-width:1023px){
+  .grow3,.grow2{flex-basis:100%}
+}
+@media (max-width:640px){
+  .wrap{padding-left:12px;padding-right:12px}
+  /* header: both logos on one row, update time and Refresh below */
+  .topbar-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding-top:10px;padding-bottom:10px}
+  .brand{gap:10px;min-width:0}
+  .brand-title{font-size:16px;line-height:20px}.brand-sub{font-size:11px}
+  .logo-ruwassa{padding:2px 4px;border-radius:10px}.logo-ruwassa img{height:40px}
+  .logo-partner{grid-column:2;grid-row:1;padding:4px 8px;border-radius:10px}
+  .logo-partner img{height:20px}.partner-label{font-size:7px}
+  .sync{grid-column:1/-1;grid-row:2;justify-content:space-between;flex-wrap:nowrap;font-size:12px;margin:0}
+  .btn-ghost{min-height:40px;padding:0 14px;flex:0 0 auto}
+  main{gap:14px;padding-top:16px}
+  h1{font-size:22px;line-height:28px}
+  .head-row p{font-size:13px}
+  .controls,.field{width:100%}
+  .daterange input{flex:1 1 0;min-width:0}
+  select{width:100%}
+  .pill{min-height:40px}
+  /* key figures 2 x 2 */
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{padding:12px;border-radius:12px}
+  .kpi-value{font-size:26px;line-height:32px}
+  .kpi-label,.kpi-note{font-size:12px}
+  .card{padding:14px;border-radius:14px}
+  .card-head{gap:6px}
+  /* donut: legend under the chart */
+  .donut-body{flex-direction:column;align-items:stretch}
+  #donut{align-self:center;width:170px;height:170px}
+  /* 5-day grid: all five days fit, names stay in view */
+  .fd-table th,.fd-table td{padding:6px 2px}
+  .fd-table th:first-child,.fd-table td:first-child{position:sticky;left:0;background:#fff;z-index:1;padding-left:4px}
+  .fd-table tr.grp td{position:static}
+  .fd-table td.wrapname{min-width:0;font-size:12px;line-height:15px}
+  .fd-table th.day,.fd-table td.day{width:40px}
+  .fd-table th{font-size:9.5px;letter-spacing:.02em}
+  .fd-table .tl{min-width:34px;padding:4px 1px;font-size:11px;border-radius:6px}
+  .fd-table .tag-new{margin-left:0;margin-top:2px}
+  .fd-count{font-size:12px}
+  /* not-reported and submissions: each row becomes a small card */
+  table.stack thead{display:none}
+  table.stack,table.stack tbody{display:block}
+  table.stack tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px}
+  table.stack td{display:block;padding:0;border:0;white-space:normal;font-size:13px}
+  table.stack td::before{content:attr(data-label);display:block;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  table.stack td.wrapname{grid-column:1/-1;font-size:15px;min-width:0}
+  table.stack td.wrapname::before{display:none}
+  table.stack td.place small{font-size:12px}
+  .table-box{overflow-x:visible}
+}
+.show-more{display:none}
+@media (max-width:640px){
+  .show-more:not([hidden]){display:block;width:100%;min-height:44px;border-radius:10px;border:1px solid var(--teal);background:#fff;color:var(--navy);font-size:14px;font-weight:600}
+  tr.collapsed{display:none !important}
+}
+@media (max-width:380px){
+  .fd-table th.day,.fd-table td.day{width:36px}
+  .fd-table .tl{min-width:31px;font-size:10.5px}
+  .fd-count{font-size:11px}
+  .card{padding:12px}
+}
+@media (min-width:641px) and (max-width:899px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
