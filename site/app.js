@@ -187,6 +187,28 @@
     });
     if (!lgaList.length) bars.appendChild(el("p", "empty", "No data yet."));
 
+    // donut: how the readings in the selected dates and LGA split across the FRC bands
+    var noVal = day.length - withVal.length;
+    var parts = [
+      { k: "In range", label: "Acceptable " + t.min.toFixed(1) + "–" + t.max.toFixed(1), color: "#34A36B", n: count("In range") },
+      { k: "Over", label: "High > " + t.max.toFixed(1), color: "#E0A100", n: count("Over") },
+      { k: "Under", label: "Inadequate < " + t.min.toFixed(1), color: "#9B2C22", n: count("Under") },
+      { k: "None", label: "No FRC value", color: "#B8C4C8", n: noVal }
+    ].filter(function (p3) { return p3.n > 0 || p3.k !== "None"; });
+    var tot = parts.reduce(function (a3, p3) { return a3 + p3.n; }, 0);
+    $("donut-sub").textContent = "· " + (single ? niceDay(state.to) : rangeText(state.from, state.to)) + (state.lga === "All" ? "" : " · " + state.lga);
+    drawDonut($("donut"), parts, tot);
+    var dl = $("donut-legend");
+    clear(dl);
+    parts.forEach(function (p3) {
+      var li = el("li"), sw = el("i");
+      sw.style.background = p3.color;
+      li.appendChild(sw);
+      li.appendChild(el("span", null, p3.label));
+      li.appendChild(el("b", null, p3.n + " · " + (tot ? Math.round(p3.n / tot * 100) : 0) + "%"));
+      dl.appendChild(li);
+    });
+
     // daily trend: the selected days, or the 7 days up to a single selected date
     $("trend-scope").textContent = state.lga === "All" ? "All LGAs" : state.lga;
     var tStart = single ? addDays(state.to, -6) : state.from, tDays = single ? 7 : nDays;
@@ -317,6 +339,41 @@
     list($("lowstock"), day.filter(function (r) { return r.stock_low; }), function (r) { return [r.waterpoint + " · " + r.lga, r.stock || "Low"]; }, "item stock", "No restock requests.");
 
     $("footer").textContent = d.title + " · " + (d.organisation || "") + (d.sample ? " · Sample data for preview" : "");
+  }
+
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs) { var n = document.createElementNS(SVGNS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); return n; }
+  function drawDonut(svg, parts, tot) {
+    while (svg.childNodes.length > 1) svg.removeChild(svg.lastChild);  // keep <title>
+    var cx = 60, cy = 60, R = 56, r = 36, a0 = -Math.PI / 2;
+    function pt(rad, a) { return (cx + rad * Math.cos(a)).toFixed(2) + " " + (cy + rad * Math.sin(a)).toFixed(2); }
+    if (!tot) {
+      svg.appendChild(svgEl("circle", { cx: cx, cy: cy, r: (R + r) / 2, fill: "none", stroke: "#E6ECEE", "stroke-width": R - r }));
+    }
+    parts.forEach(function (p) {
+      if (!p.n) return;
+      var frac = p.n / tot, a1 = a0 + frac * Math.PI * 2, d;
+      if (frac >= 0.9999) {  // a full ring is drawn as two halves
+        var am = a0 + Math.PI;
+        d = "M " + pt(R, a0) + " A " + R + " " + R + " 0 1 1 " + pt(R, am) + " A " + R + " " + R + " 0 1 1 " + pt(R, a0)
+          + " M " + pt(r, a0) + " A " + r + " " + r + " 0 1 0 " + pt(r, am) + " A " + r + " " + r + " 0 1 0 " + pt(r, a0) + " Z";
+      } else {
+        var big = a1 - a0 > Math.PI ? 1 : 0;
+        d = "M " + pt(R, a0) + " A " + R + " " + R + " 0 " + big + " 1 " + pt(R, a1) + " L " + pt(r, a1)
+          + " A " + r + " " + r + " 0 " + big + " 0 " + pt(r, a0) + " Z";
+      }
+      var path = svgEl("path", { d: d, fill: p.color, "fill-rule": "evenodd" });
+      var tt = svgEl("title", {}); tt.textContent = p.label + " mg/L: " + p.n + " readings (" + Math.round(frac * 100) + "%)";
+      path.appendChild(tt);
+      svg.appendChild(path);
+      a0 = a1;
+    });
+    var ok = parts.filter(function (p) { return p.k === "In range"; })[0];
+    var big2 = svgEl("text", { x: cx, y: cy + 2, "text-anchor": "middle", "font-size": "20", "font-weight": "700", fill: "#0B3C49" });
+    big2.textContent = tot ? Math.round((ok ? ok.n : 0) / tot * 100) + "%" : "–";
+    var sm = svgEl("text", { x: cx, y: cy + 16, "text-anchor": "middle", "font-size": "9", fill: "#4A6670" });
+    sm.textContent = tot ? "acceptable" : "no readings";
+    svg.appendChild(big2); svg.appendChild(sm);
   }
 
   function pills(box, values, current, labelOf, onPick) {

@@ -68,7 +68,14 @@
   <div class="board">
   <section class="card a-lga" aria-labelledby="lga-h">
     <div class="card-head"><h2 id="lga-h">Acceptable FRC by LGA</h2><span class="muted small">Acceptable readings ÷ readings received</span></div>
-    <div id="lga-bars" class="bars scroll"></div>
+    <div id="lga-bars" class="bars"></div>
+    <div class="donut-block" id="donut-block">
+      <h3 class="donut-h">FRC results <span class="muted" id="donut-sub"></span></h3>
+      <div class="donut-body">
+        <svg id="donut" viewBox="0 0 120 120" role="img" aria-labelledby="donut-title"><title id="donut-title">Share of FRC readings by result</title></svg>
+        <ul class="donut-legend" id="donut-legend"></ul>
+      </div>
+    </div>
   </section>
   <section class="card a-trend" aria-labelledby="trend-h">
     <div class="card-head"><h2 id="trend-h">Acceptable FRC, last 7 days</h2><span class="muted small" id="trend-scope">All LGAs</span></div>

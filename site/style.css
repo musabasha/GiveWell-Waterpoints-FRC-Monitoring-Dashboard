@@ -110,7 +110,7 @@ table.fd-table{min-width:720px}
 .fd-table td{padding:7px 10px}
 .fd-table tr.grp td{background:var(--ground);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:8px 10px}
 .tl{display:inline-block;min-width:58px;padding:6px 8px;border-radius:8px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center}
-.tl.ok{background:#1E8449;color:#fff}.tl.under{background:#C0392B;color:#fff}.tl.over{background:#F4B400;color:#3A2A00}.tl.none{background:#E6ECEE;color:#6B7F86}
+.tl.ok{background:#34A36B;color:#06261A}.tl.under{background:#9B2C22;color:#fff}.tl.over{background:#E0A100;color:#2E2100}.tl.none{background:#E6ECEE;color:#6B7F86}
 .fd-count{font-weight:700;text-align:center}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--text2);align-items:center}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -170,3 +170,31 @@ main>footer{text-align:center;padding-bottom:4px}
   main>footer{font-size:11px;padding:0}
 }
 td.place span{display:block}td.place small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+/* FRC results donut */
+.donut-block{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px;min-height:0}
+.donut-h{margin:0;font-size:14px;line-height:18px}
+.donut-h .muted{font-weight:400;font-size:12px}
+.donut-body{display:flex;align-items:center;gap:16px;min-height:0}
+#donut{width:150px;height:150px;flex:0 0 auto}
+#donut path{stroke:#fff;stroke-width:2;stroke-linejoin:round}
+#donut path:hover{opacity:.85}
+.donut-legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:0}
+.donut-legend li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center}
+.donut-legend i{width:12px;height:12px;border-radius:3px}
+.donut-legend b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.donut-legend span{color:var(--text2)}
+@media (min-width:1280px) and (min-height:700px){
+  .a-lga .bars{flex:0 0 auto}
+  .donut-block{flex:1 1 auto}
+  .donut-body{flex:1;min-height:0}
+  #donut{height:100%;width:auto;max-height:160px;aspect-ratio:1}
+  .donut-legend{font-size:12px;gap:4px}
+}
+@media (min-width:1280px) and (min-height:700px){
+  .board{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+  .a-lga .card-head .small{display:none}
+  .a-lga .bars{gap:6px}
+  .a-lga .bar-row{font-size:12px}
+  .a-lga{gap:6px}
+  .donut-block{padding-top:6px;gap:4px}
+}
