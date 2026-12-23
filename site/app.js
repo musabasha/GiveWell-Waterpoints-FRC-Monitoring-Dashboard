@@ -285,7 +285,7 @@
       var ga = a.gap === null ? 1e9 : a.gap, gb = b.gap === null ? 1e9 : b.gap;
       return gb - ga || a.w.lga.localeCompare(b.w.lga) || a.w.waterpoint.localeCompare(b.w.waterpoint);
     });
-    $("nr-sub").textContent = "Settlements that have submitted on KoboCollect before"
+    $("nr-sub").textContent = "Settlements (Waterpoints) with installed CTI"
       + " but no reading " + (single ? "on " + niceDay(state.to) : "from " + rangeText(state.from, state.to))
       + (state.lga === "All" ? "" : " · " + state.lga) + " · Supervisor to follow up";
     $("nr-count").textContent = nr.length + " of " + expected.length;
