@@ -198,3 +198,21 @@ td.place span{display:block}td.place small{display:block;font-size:12px;color:va
   .a-lga{gap:6px}
   .donut-block{padding-top:6px;gap:4px}
 }
+/* partner logos in the header */
+.topbar{border-bottom:3px solid #1CABE2}
+.logo-badge{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.25);display:flex;align-items:center;flex:0 0 auto}
+.logo-ruwassa{padding:4px 8px}
+.logo-ruwassa img{height:64px;width:auto;display:block}
+.logo-partner{flex-direction:column;align-items:center;gap:2px;padding:6px 14px}
+.logo-partner img{height:36px;width:auto;display:block}
+.partner-label{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#4A6670}
+.brand{gap:16px}
+.topbar-inner .sync{margin-left:auto}
+@media (max-width:640px){.logo-ruwassa img{height:48px}.logo-partner img{height:26px}.nav{display:none}.topbar-inner .sync{margin-left:0}}
+@media (min-width:1280px) and (min-height:700px){
+  .topbar-inner{flex-wrap:nowrap;padding-top:6px;padding-bottom:6px}
+  .nav{display:none}
+  .logo-ruwassa img{height:52px}
+  .logo-partner{padding:4px 12px}
+  .logo-partner img{height:30px}
+}
