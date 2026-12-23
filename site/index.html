@@ -74,6 +74,19 @@
     </section>
   </div>
 
+  <section class="card" id="five-day" aria-labelledby="fd-h">
+    <div class="card-head wrap-row">
+      <div><h2 id="fd-h">FRC reporting, last 5 days</h2><span class="muted small" id="fd-sub"></span></div>
+      <div class="legend" id="fd-legend" aria-label="Colour key"></div>
+    </div>
+    <div class="table-box">
+      <table class="fd-table">
+        <thead><tr id="fd-head"></tr></thead>
+        <tbody id="fd-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="card" id="not-reported" aria-labelledby="nr-h">
     <div class="card-head wrap-row">
       <div><h2 id="nr-h">Water points not reported</h2><span class="muted small" id="nr-sub"></span></div>
@@ -112,11 +125,6 @@
     <div>
       <h2 id="src-h">Data source: KoboCollect</h2>
       <p>Operators submit the daily FRC form in KoboCollect. This page is rebuilt from KoboToolbox about every 15 minutes and checks for new data every 5 minutes while open.</p>
-      <p class="small muted">Power BI: <b>Get data → Web</b> and paste the CSV link. Excel: <b>Data → From Web</b>.</p>
-    </div>
-    <div class="source-links">
-      <a class="btn" href="data/frc.csv" download>Download CSV</a>
-      <button type="button" class="btn-outline" id="copy-csv">Copy CSV link</button>
     </div>
   </section>
 

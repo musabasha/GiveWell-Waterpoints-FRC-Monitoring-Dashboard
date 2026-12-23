@@ -5,7 +5,7 @@
   var STALE_AFTER_MIN = 45;           // the data file is normally rebuilt every ~15 minutes
 
   var state = { data: null, from: null, to: null, lga: "All", status: "All" };
-  var MAX_ROWS = 300; // longest table shown; the CSV has everything
+  var MAX_ROWS = 300; // longest submissions table shown
   var $ = function (id) { return document.getElementById(id); };
 
   function el(tag, cls, text) {
@@ -221,9 +221,56 @@
     $("no-rows").hidden = rows.length > 0;
     $("row-count").textContent = rows.length + " reading" + (rows.length === 1 ? "" : "s") + " · " + rangeText(state.from, state.to) + " · newest first";
     $("rows-capped").hidden = rows.length <= MAX_ROWS;
-    $("rows-capped").textContent = "Showing the newest " + MAX_ROWS + " of " + rows.length + " readings. Download the CSV below for all of them.";
+    $("rows-capped").textContent = "Showing the newest " + MAX_ROWS + " of " + rows.length + " readings. Narrow the dates or LGA to see others.";
 
     // alert lists
+    // 5-day traffic light grid: latest reading per water point per day, up to the end of the selected dates
+    var fdDays = [];
+    for (var q = 4; q >= 0; q--) fdDays.push(addDays(state.to, -q));
+    $("fd-sub").textContent = rangeText(fdDays[0], fdDays[4]) + (state.lga === "All" ? " · All LGAs" : " · " + state.lga)
+      + " · latest reading each day";
+    var leg = $("fd-legend");
+    clear(leg);
+    [["ok", "Acceptable " + t.min.toFixed(1) + "–" + t.max.toFixed(1)], ["under", "Inadequate < " + t.min.toFixed(1)],
+     ["over", "High > " + t.max.toFixed(1)], ["none", "Not reported"]].forEach(function (k) {
+      var it = el("span"); it.appendChild(el("i", "tl " + k[0])); it.appendChild(document.createTextNode(k[1])); leg.appendChild(it);
+    });
+    var head = $("fd-head");
+    clear(head);
+    head.appendChild(el("th", null, "Settlement / water point"));
+    fdDays.forEach(function (dd) { head.appendChild(el("th", "day", dd === today() ? "Today" : shortDay(dd) + " " + MONTHS[parseDay(dd).getUTCMonth()])); });
+    head.appendChild(el("th", "day", "Days reported"));
+    var cell = {};  // "lga|wp|date" -> { r: latest reading, n: readings that day }
+    recs.forEach(function (r) {
+      if (r.date < fdDays[0] || r.date > fdDays[4] || !inLga(r)) return;
+      var ck = key(r) + "|" + r.date;
+      if (!cell[ck]) cell[ck] = { r: r, n: 0 };  // records are newest first
+      cell[ck].n++;
+    });
+    var fdList = expected.slice().sort(function (a, b) { return a.lga.localeCompare(b.lga) || a.waterpoint.localeCompare(b.waterpoint); });
+    var fb = $("fd-rows"), lastLga = null;
+    clear(fb);
+    fdList.forEach(function (w) {
+      if (state.lga === "All" && w.lga !== lastLga) {
+        var g = el("tr", "grp"), gc = el("td", null, w.lga); gc.colSpan = 7; g.appendChild(gc); fb.appendChild(g); lastLga = w.lga;
+      }
+      var row = el("tr"), nm = el("td"), got = 0;
+      nm.appendChild(el("b", null, w.waterpoint));
+      if (w.new) nm.appendChild(el("span", "tag-new", "New"));
+      row.appendChild(nm);
+      fdDays.forEach(function (dd) {
+        var c = cell[key(w) + "|" + dd], td = el("td", "day"), st, txt;
+        if (c) { got++; st = statusOf(c.r.frc, t); txt = c.r.frc === null ? "–" : c.r.frc.toFixed(2); }
+        var cls = c ? ({ "In range": "ok", Under: "under", Over: "over" }[st] || "none") : "none";
+        var pill = el("span", "tl " + cls, c ? txt : "–");
+        pill.title = w.waterpoint + " · " + niceDay(dd) + ": " + (c ? txt + " mg/L, " + (NAMES[st] || st) + (c.n > 1 ? " (latest of " + c.n + " readings)" : "") : "not reported");
+        td.appendChild(pill);
+        row.appendChild(td);
+      });
+      row.appendChild(el("td", "fd-count" + (got <= 2 ? " bad" : ""), got + " / 5"));
+      fb.appendChild(row);
+    });
+
     // water points on the list with no reading in the selected dates
     var nr = missing.map(function (w) {  // last report comes from the full KoboCollect history
       var last = w.last_date ? { date: w.last_date, frc: w.last_frc, ward: w.ward } : null;
@@ -288,13 +335,6 @@
   $("date-to").addEventListener("change", function (e) { if (e.target.value) { state.to = e.target.value; render(); } });
   $("lga-select").addEventListener("change", function (e) { state.lga = e.target.value; render(); });
   $("refresh").addEventListener("click", function () { load(true); });
-  $("copy-csv").addEventListener("click", function (e) {
-    var url = new URL("data/frc.csv", window.location.href).href, btn = e.currentTarget;
-    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
-      .then(function () { btn.textContent = "Link copied"; })
-      .catch(function () { window.prompt("Copy this CSV link:", url); })
-      .finally(function () { setTimeout(function () { btn.textContent = "Copy CSV link"; }, 2500); });
-  });
 
   load(false);
   setInterval(function () { load(false); }, CHECK_EVERY_MS);

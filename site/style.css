@@ -103,3 +103,14 @@ table.nr-table{min-width:720px}
 .tag-new{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--ice);color:var(--teal-dark);font-size:11px;font-weight:700}
 .days{font-weight:700}.days.long{color:#8F3220}
 #lga-select{min-width:180px}
+/* 5-day traffic light grid */
+table.fd-table{min-width:720px}
+.fd-table th.day,.fd-table td.day{text-align:center;width:92px}
+.fd-table td{padding:7px 10px}
+.fd-table tr.grp td{background:var(--ground);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:8px 10px}
+.tl{display:inline-block;min-width:58px;padding:6px 8px;border-radius:8px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center}
+.tl.ok{background:#1E8449;color:#fff}.tl.under{background:#C0392B;color:#fff}.tl.over{background:#F4B400;color:#3A2A00}.tl.none{background:#E6ECEE;color:#6B7F86}
+.fd-count{font-weight:700;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--text2);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .tl{min-width:0;width:16px;height:16px;padding:0;border-radius:4px}
