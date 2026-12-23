@@ -4,6 +4,12 @@
   var CHECK_EVERY_MS = 5 * 60 * 1000; // look for new data every 5 minutes while the page is open
   var STALE_AFTER_MIN = 45;           // the data file is normally rebuilt every ~15 minutes
 
+  // if anything ever fails, say so instead of staying on "Loading data…"
+  window.addEventListener("error", function () {
+    var b = document.getElementById("error-banner");
+    if (b) { b.textContent = "The dashboard hit a problem. Please reload the page (Ctrl + F5, or Cmd + Shift + R on a Mac)."; b.hidden = false; }
+  });
+
   var state = { data: null, from: null, to: null, lga: "All", status: "All" };
   var MAX_ROWS = 300; // longest submissions table shown
   var $ = function (id) { return document.getElementById(id); };
@@ -331,10 +337,11 @@
   }
 
   // ------------------------------------------------------------ events
-  $("date-from").addEventListener("change", function (e) { if (e.target.value) { state.from = e.target.value; render(); } });
-  $("date-to").addEventListener("change", function (e) { if (e.target.value) { state.to = e.target.value; render(); } });
-  $("lga-select").addEventListener("change", function (e) { state.lga = e.target.value; render(); });
-  $("refresh").addEventListener("click", function () { load(true); });
+  function on(id, type, fn) { var n = $(id); if (n) n.addEventListener(type, fn); }  // a missing element never stops the page
+  on("date-from", "change", function (e) { if (e.target.value) { state.from = e.target.value; render(); } });
+  on("date-to", "change", function (e) { if (e.target.value) { state.to = e.target.value; render(); } });
+  on("lga-select", "change", function (e) { state.lga = e.target.value; render(); });
+  on("refresh", "click", function () { load(true); });
 
   load(false);
   setInterval(function () { load(false); }, CHECK_EVERY_MS);

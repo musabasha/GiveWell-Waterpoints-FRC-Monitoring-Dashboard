@@ -33,6 +33,9 @@ jobs:
           KOBO_SERVER: ${{ vars.KOBO_SERVER }}
         run: python scripts/fetch_kobo.py --config config.json --out site/data
 
+      - name: Stamp file versions so browsers load matching copies
+        run: sed -i "s/__BUILD__/${GITHUB_SHA::8}-${GITHUB_RUN_NUMBER}/g" site/index.html
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v4
