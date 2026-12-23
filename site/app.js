@@ -86,6 +86,7 @@
     $("th-chl").hidden = $("kpi-faults").hidden = $("sec-faults").hidden = !has.chlorinator;
     $("th-stock").hidden = $("kpi-stock").hidden = $("sec-stock").hidden = !has.stock;
     $("th-action").hidden = !has.action;
+    $("alerts").hidden = !has.chlorinator && !has.stock;
     document.title = d.title + " Dashboard";
     $("title").textContent = d.title;
     $("org").textContent = d.organisation || "";
@@ -198,9 +199,10 @@
       var col = el("div", "tcol" + (k === 0 ? " current" : ""));
       col.title = niceDay(dd) + ": " + fmtPct(p2) + " acceptable (" + rs2.length + " readings)";
       col.appendChild(el("span", "tv", fmtPct(p2)));
-      var b2 = el("div", "tb");
-      b2.style.height = Math.round(((p2 || 0) / 100) * 150) + "px";
-      col.appendChild(b2);
+      var bw = el("div", "tbw"), b2 = el("div", "tb");
+      b2.style.height = (p2 || 0) + "%";
+      bw.appendChild(b2);
+      col.appendChild(bw);
       col.appendChild(el("span", "td", (tDays - 1 - k) % every && k ? "\u00a0" : k === 0 && dd === today() ? "Today" : shortDay(dd)));
       tr.appendChild(col);
     }
@@ -214,7 +216,7 @@
       var tr2 = el("tr");
       tr2.appendChild(el("td", "muted", shortDay(r.date)));
       tr2.appendChild(el("td", "muted", r.time));
-      tr2.appendChild(el("td", null, r.waterpoint)).style.fontWeight = "600";
+      tr2.appendChild(el("td", "wrapname", r.waterpoint)).style.fontWeight = "600";
       tr2.appendChild(el("td", null, r.lga));
       if (has.ward) tr2.appendChild(el("td", null, r.ward || "–"));
       tr2.appendChild(el("td", "num", r.frc === null ? "–" : r.frc.toFixed(2)));
@@ -245,7 +247,7 @@
     clear(head);
     head.appendChild(el("th", null, "Settlement / water point"));
     fdDays.forEach(function (dd) { head.appendChild(el("th", "day", dd === today() ? "Today" : shortDay(dd) + " " + MONTHS[parseDay(dd).getUTCMonth()])); });
-    head.appendChild(el("th", "day", "Days reported"));
+    var dh = el("th", "day", "Reported"); dh.title = "Days with a reading, out of 5"; head.appendChild(dh);
     var cell = {};  // "lga|wp|date" -> { r: latest reading, n: readings that day }
     recs.forEach(function (r) {
       if (r.date < fdDays[0] || r.date > fdDays[4] || !inLga(r)) return;
@@ -260,7 +262,7 @@
       if (state.lga === "All" && w.lga !== lastLga) {
         var g = el("tr", "grp"), gc = el("td", null, w.lga); gc.colSpan = 7; g.appendChild(gc); fb.appendChild(g); lastLga = w.lga;
       }
-      var row = el("tr"), nm = el("td"), got = 0;
+      var row = el("tr"), nm = el("td", "wrapname"), got = 0;
       nm.appendChild(el("b", null, w.waterpoint));
       if (w.new) nm.appendChild(el("span", "tag-new", "New"));
       row.appendChild(nm);
@@ -293,7 +295,7 @@
     var nb = $("nr-rows");
     clear(nb);
     nr.forEach(function (x) {
-      var row = el("tr"), name = el("td");
+      var row = el("tr"), name = el("td", "wrapname");
       name.appendChild(el("b", null, x.w.waterpoint + (x.w.name ? " · " + x.w.name : "")));
       if (x.w.new) name.appendChild(el("span", "tag-new", "New"));
       row.appendChild(name);
@@ -311,7 +313,7 @@
     list($("faults"), day.filter(function (r) { return r.fault; }), function (r) { return [r.waterpoint + " · " + r.lga, "Reported " + r.time]; }, "item fault", "No faults reported.");
     list($("lowstock"), day.filter(function (r) { return r.stock_low; }), function (r) { return [r.waterpoint + " · " + r.lga, r.stock || "Low"]; }, "item stock", "No restock requests.");
 
-    $("footer").textContent = d.title + " · " + (d.organisation || "") + (d.sample ? " · Sample data for preview" : " · Data from KoboToolbox");
+    $("footer").textContent = d.title + " · " + (d.organisation || "") + (d.sample ? " · Sample data for preview" : "");
   }
 
   function pills(box, values, current, labelOf, onPick) {

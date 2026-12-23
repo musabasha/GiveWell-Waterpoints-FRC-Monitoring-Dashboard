@@ -56,10 +56,11 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #C9DCE
 .bar-row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .track{height:12px;border-radius:6px;background:#E8F0F2;overflow:hidden}
 .fill{height:100%;border-radius:6px}
-.trend{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:200px}
-.tcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.trend{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:stretch;height:200px}
+.tcol{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:4px;height:100%;min-height:0}
+.tbw{position:relative;width:100%;height:100%;min-height:0}
 .tcol .tv{font-size:12px;font-weight:600;color:var(--text2)}
-.tcol .tb{width:100%;max-width:40px;border-radius:6px 6px 0 0;background:#8FCAD4;min-height:2px}
+.tcol .tb{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:40px;border-radius:6px 6px 0 0;background:#8FCAD4;min-height:2px}
 .tcol.current .tb{background:var(--navy)}
 .tcol .td{font-size:12px;color:var(--muted);border-top:1px solid var(--line);width:100%;text-align:center;padding-top:6px}
 
@@ -114,3 +115,55 @@ table.fd-table{min-width:720px}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--text2);align-items:center}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend .tl{min-width:0;width:16px;height:16px;padding:0;border-radius:4px}
+/* page layout */
+.board{display:flex;flex-direction:column;gap:22px}
+.date-row{display:flex;flex-direction:column;gap:6px}
+main>footer{text-align:center;padding-bottom:4px}
+
+/* one-screen layout on laptops and desktops: panels scroll inside */
+@media (min-width:1280px) and (min-height:700px){
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+  .wrap{max-width:1760px}
+  .topbar-inner{padding-top:8px;padding-bottom:8px}
+  .brand-mark{width:36px;height:36px}.brand-title{font-size:18px}
+  .nav a{padding:8px 10px}.btn-ghost{min-height:36px}
+  main{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding-top:12px;padding-bottom:6px}
+  h1{font-size:22px;line-height:28px}
+  .head-row{align-items:flex-end;flex-wrap:nowrap}
+  .hide-fit{display:none}
+  .controls{flex-wrap:nowrap;gap:12px}
+  .a-nr .card-head{flex-wrap:nowrap;align-items:flex-start}
+  .a-nr .card-head .small{display:block;font-size:11px;line-height:15px}
+  .nr-count{font-size:18px;white-space:nowrap}
+  .head-row p{font-size:13px;margin-top:2px}
+  .date-row{flex-direction:row;align-items:center;flex-wrap:wrap}
+  .field{gap:4px}.field>span{font-size:11px}
+  input[type=date],select{min-height:36px}
+  .pills.mini .pill{min-height:32px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .kpi{padding:10px 14px;gap:0;border-radius:12px}
+  .kpi-value{font-size:24px;line-height:30px}
+  .kpi-label,.kpi-note{font-size:12px}
+  .board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,4fr) minmax(0,6fr);gap:10px}
+  .a-lga{grid-area:1/1/2/4}.a-trend{grid-area:1/4/2/8}.a-nr{grid-area:1/8/2/13}.a-fd{grid-area:2/1/3/7}.a-subs{grid-area:2/7/3/13}
+  .board .card{padding:12px 14px;gap:8px;min-height:0;overflow:hidden;border-radius:12px}
+  .board h2{font-size:15px;line-height:20px}
+  .board .card-head .small{font-size:12px}
+  .scroll{flex:1;min-height:0;overflow:auto}
+  .scroll thead th{position:sticky;top:0;background:#fff;z-index:1}
+  .board table,.board table.nr-table,.board table.fd-table{min-width:0}
+  .board th{padding:6px 8px;font-size:11px}
+  .board td{padding:6px 8px;font-size:13px}
+  .board td.wrapname{white-space:normal;min-width:150px}
+  .bars{gap:10px}.bar-row{font-size:13px;grid-template-columns:minmax(70px,100px) minmax(0,1fr) 42px}.bar-row .bar-sub{display:none}
+  .trend{height:auto;flex:1;min-height:0}
+  .tcol .td{padding-top:4px}
+  .legend{font-size:12px;gap:4px 12px}
+  .tl{min-width:44px;padding:4px 6px;font-size:12px;border-radius:6px}
+  .fd-table th.day,.fd-table td.day{width:60px}
+  .fd-table tr.grp td{padding:5px 8px}
+  .pills .pill{min-height:32px;padding:0 10px;font-size:13px}
+  .empty,.none-left{padding:6px;font-size:13px}
+  main>footer{font-size:11px;padding:0}
+}
