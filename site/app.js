@@ -163,25 +163,37 @@
     $("k-faults").textContent = day.filter(function (r) { return r.fault; }).length;
     $("k-stock").textContent = day.filter(function (r) { return r.stock_low; }).length;
 
-    // compliance by LGA (selected date)
+    // reporting by LGA: share of the LGA's water points with a reading on the selected date
+    // (for a date range: the average share reporting per day)
+    $("lga-sub").textContent = single ? "Water points with a reading on " + niceDay(state.to) + " ÷ water points in the LGA"
+      : "Average share of water points reporting each day, " + rangeText(state.from, state.to);
     var bars = $("lga-bars");
     clear(bars);
     lgaList.forEach(function (l) {
-      var rs = recs.filter(function (r) { return inDates(r) && r.lga === l && r.frc !== null; });
-      var ok = rs.filter(function (r) { return statusOf(r.frc, t) === "In range"; }).length;
-      var p = pct(ok, rs.length);
-      var exp = (d.waterpoints || []).filter(function (w) { return w.lga === l; }).length;
-      var got = {};
-      recs.forEach(function (r) { if (inDates(r) && r.lga === l) got[r.waterpoint] = true; });
+      var wps = (d.waterpoints || []).filter(function (w) { return w.lga === l; });
+      var listed = {};
+      wps.forEach(function (w) { listed[w.waterpoint] = true; });
+      var perDay = {};  // date -> water points of this LGA reporting that day
+      recs.forEach(function (r) {
+        if (inDates(r) && r.lga === l && listed[r.waterpoint]) { (perDay[r.date] = perDay[r.date] || {})[r.waterpoint] = true; }
+      });
+      var sumDays = 0;
+      for (var dd2 in perDay) sumDays += Object.keys(perDay[dd2]).length;
+      var avgN = nDays ? sumDays / nDays : 0;
+      var n = Math.round(avgN);
+      var p = wps.length ? Math.round(avgN / wps.length * 100) : null;
       var row = el("div", "bar-row");
+      row.title = l + ": " + (single ? n + " of " + wps.length + " water points reported" : "on average " + avgN.toFixed(1) + " of " + wps.length + " water points reported per day") + " (" + fmtPct(p) + ")";
       row.appendChild(el("b", null, l));
       var track = el("div", "track"), fill = el("div", "fill");
       fill.style.width = (p || 0) + "%";
       fill.style.background = p === null ? "#E8F0F2" : p >= 80 ? "#127A8A" : p >= 60 ? "#E8A33D" : "#B4472E";
       track.appendChild(fill);
       row.appendChild(track);
-      row.appendChild(el("b", null, fmtPct(p)));
-      row.appendChild(el("span", "muted small bar-sub", Object.keys(got).length + (exp ? " of " + exp : "") + " reported"));
+      var val = el("span", "bar-val");
+      val.appendChild(el("b", null, fmtPct(p)));
+      val.appendChild(el("small", null, (single ? "" : "avg ") + n + "/" + wps.length));
+      row.appendChild(val);
       if (state.lga !== "All" && l !== state.lga) row.style.opacity = ".45";
       bars.appendChild(row);
     });
