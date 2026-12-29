@@ -82,6 +82,32 @@ From then on, it refreshes by itself about every 15 minutes.
 
 ---
 
+## Faster refresh: outside timer (every 15 minutes)
+GitHub runs the built-in schedule only every few hours on free accounts. A free outside timer (cron-job.org) starts the update every 15 minutes instead.
+
+**1. Create a GitHub token that can only start this update**
+GitHub → your photo → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**
+- Name: `FRC dashboard timer`, Expiration: up to 1 year (put a reminder in your calendar to renew it)
+- Repository access: **Only select repositories** → `GiveWell-Waterpoints-FRC-Monitoring-Dashboard`
+- Permissions → Repository permissions → **Actions: Read and write** (nothing else)
+- Generate, then copy the token (it is shown only once). Never paste it into chats, emails or the repository.
+
+**2. Create the timer at https://cron-job.org** (free account) → **Create cronjob**
+- Title: `FRC dashboard refresh`
+- URL: `https://api.github.com/repos/musabasha/GiveWell-Waterpoints-FRC-Monitoring-Dashboard/actions/workflows/update-dashboard.yml/dispatches`
+- Schedule: **Every 15 minutes**
+- **Advanced** tab:
+  - Request method: **POST**
+  - Headers (add each):
+    - `Authorization` = `Bearer <your token>`
+    - `Accept` = `application/vnd.github+json`
+    - `X-GitHub-Api-Version` = `2022-11-28`
+    - `Content-Type` = `application/json`
+  - Request body: `{"ref":"main"}`
+- Save, then use **Test run**: a response of **204** (or 200) means it worked, and a new run appears on the **Actions** tab within seconds.
+
+**If it stops working:** a 401 or 403 response means the token expired or lacks *Actions: Read and write*; create a new token and update the `Authorization` header. The built-in schedule keeps running as a backup.
+
 ## Using the data in Excel or Power BI
 The latest data is always available as a CSV at:
 ```
@@ -94,7 +120,7 @@ https://musabasha.github.io/GiveWell-Waterpoints-FRC-Monitoring-Dashboard/data/f
 
 ## Good to know
 - **Privacy:** the site is public. Only the fields in `config.json` are published. Operator names, phone numbers, GPS points and photos in the Kobo form are **never copied** to the site. Don't map a personal field into `config.json`.
-- **Timing:** GitHub sometimes starts scheduled jobs a few minutes late, so updates can take 15–30 minutes to appear. The dot in the header turns amber if the data is more than 45 minutes old.
+- **Timing:** with the outside timer (see *Faster refresh*), new submissions appear within about 15–20 minutes; without it, GitHub's own schedule may run only every few hours. The dot in the header turns amber if the data is more than 45 minutes old.
 - **Staying on:** GitHub pauses scheduled jobs in public repositories after 60 days without activity. The workflow's `keepalive` job re-enables itself on each scheduled run so it keeps running. If it is ever paused, open **Actions → Update FRC dashboard → Enable workflow**.
 - **History:** the dashboard shows the last 60 days of readings (`history_days` in `config.json`). The water point list and each one's last report use all submissions. Your full data stays in KoboToolbox.
 - **Troubleshooting:** if a run fails, open it on the **Actions** tab. The error message says whether the API key, the asset UID or the server address is wrong.
