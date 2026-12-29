@@ -58,7 +58,9 @@
   }
 
   // ------------------------------------------------------------ loading
+  var lastCheck = 0;  // when the page last asked for the data file
   function load(manual) {
+    lastCheck = Date.now();
     var btn = $("refresh");
     if (manual) { btn.disabled = true; btn.textContent = "Checking…"; }
     fetch("data/frc.json?t=" + Date.now(), { cache: "no-store" })
@@ -447,4 +449,15 @@
 
   load(false);
   setInterval(function () { load(false); }, CHECK_EVERY_MS);
+
+  // browsers pause timers in background tabs and while the computer sleeps, so check again
+  // as soon as the page is looked at (tab shown, window focused, page restored or reconnected)
+  function checkIfStale() {
+    if (document.visibilityState === "hidden") return;
+    if (Date.now() - lastCheck > 30 * 1000) load(false);
+  }
+  document.addEventListener("visibilitychange", checkIfStale);
+  window.addEventListener("focus", checkIfStale);
+  window.addEventListener("online", checkIfStale);
+  window.addEventListener("pageshow", function (e) { if (e.persisted) checkIfStale(); });
 })();
