@@ -284,3 +284,11 @@ th{white-space:normal;vertical-align:bottom}
 }
 @media (min-width:641px) and (max-width:899px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bar-val{white-space:nowrap;text-align:right}.bar-val small{color:var(--muted);font-weight:600;margin-left:4px}
+/* donor + partner logos */
+.logo-partner{flex-direction:row;align-items:stretch;gap:12px}
+.partner-group{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px}
+.partner-divider{width:1px;align-self:stretch;background:#D7E6EA}
+.logo-partner img.logo-givewell{height:40px}
+@media (min-width:1280px) and (min-height:700px){.logo-partner img.logo-givewell{height:34px}.logo-partner{gap:10px}}
+@media (max-width:640px){.logo-partner{gap:8px}.logo-partner img.logo-givewell{height:24px}}
+@media (max-width:1279px){.nav{display:none}}
